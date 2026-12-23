@@ -3,11 +3,24 @@
 
 #include <sstream>
 #include <fstream>
+#include <string>
+
+#define SVAROG_VERSION "v1.3"
 
 namespace SvarogAudio
 {
 	void PlayLoad();
 	void PlayMenu(bool bOpen);
+}
+
+namespace SvarogUser
+{
+	void Initialize();
+	void Shutdown();
+
+	std::string GetName();
+	std::string GetAccountAge();
+	std::string GetSteamID();
 }
 
 class CCore

@@ -3380,6 +3380,38 @@ void CMenu::MenuSettings(int iTab)
 	// Extra
 	case 3:
 	{
+		if (Section("Profile"))
+		{
+			const std::string sSteamName = SvarogUser::GetName();
+			const std::string sSteamAge = SvarogUser::GetAccountAge();
+			const std::string sCheatName = Vars::Menu::CheatTitle.Value.empty() ? "SvarogOrigin" : Vars::Menu::CheatTitle.Value;
+			const std::string sCheatInfo = std::format("{}  ({})", sCheatName, SVAROG_VERSION);
+
+			auto fInfoRow = [&](const char* sIcon, const char* sLabel, const std::string& sValue, bool bAccent = false)
+			{
+				const ImVec2 vPos = GetCursorPos();
+
+				SetCursorPos({ H::Draw.Scale(14), vPos.y + H::Draw.Scale(2) });
+				IconImage(sIcon, F::Render.Accent.Value);
+
+				SetCursorPos({ H::Draw.Scale(42), vPos.y + H::Draw.Scale(2) });
+				PushStyleColor(ImGuiCol_Text, F::Render.Inactive.Value);
+				FText(sLabel, {}, 0, F::Render.FontSmall);
+				PopStyleColor();
+
+				SetCursorPos({ H::Draw.Scale(42), vPos.y + H::Draw.Scale(18) });
+				PushStyleColor(ImGuiCol_Text, bAccent ? F::Render.Accent.Value : F::Render.Active.Value);
+				FText(TruncateText(sValue, int(GetWindowWidth() - H::Draw.Scale(58)), F::Render.FontRegular).c_str());
+				PopStyleColor();
+
+				SetCursorPos({ 0, vPos.y + H::Draw.Scale(46) });
+			};
+
+			fInfoRow(ICON_MD_PERSON, "STEAM USERNAME", sSteamName);
+			fInfoRow(ICON_MD_SCHEDULE, "STEAM ACCOUNT AGE", sSteamAge);
+			fInfoRow(ICON_MD_VERIFIED, "CHEAT", sCheatInfo, true);
+			DebugDummy({ 0, H::Draw.Scale(6) });
+		} EndSection();
 		if (Section("Functions"))
 		{
 			if (FButton("Fullupdate", FButtonEnum::Left))

@@ -11,12 +11,19 @@
 #include "../SDK/Events/Events.h"
 #include <Psapi.h>
 #include <mmsystem.h>
+#include <winhttp.h>
 #include <vector>
 #include <cmath>
 #include <algorithm>
 #include <cstdint>
 #include <cstring>
+#include <mutex>
+#include <ctime>
+#include <cctype>
+#include <cstdlib>
+#include <utility>
 #pragma comment(lib, "winmm.lib")
+#pragma comment(lib, "winhttp.lib")
 
 static inline std::string GetProcessName(DWORD dwProcessID)
 {
@@ -189,6 +196,213 @@ namespace SvarogAudio
 	}
 }
 
+namespace SvarogUser
+{
+	static std::mutex s_Mutex;
+	static std::string s_SteamName = "Unknown";
+	static std::string s_SteamID = "";
+	static std::string s_AccountAge = "Checking...";
+	static HANDLE s_hAgeThread = nullptr;
+
+	static int MonthFromName(const std::string& sMonth)
+	{
+		if (sMonth.size() < 3)
+			return -1;
+
+		std::string sKey = sMonth.substr(0, 3);
+		for (auto& c : sKey)
+			c = char(std::tolower(static_cast<unsigned char>(c)));
+
+		static constexpr const char* aMonths[] = { "jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec" };
+		for (int i = 0; i < 12; i++)
+		{
+			if (sKey == aMonths[i])
+				return i;
+		}
+		return -1;
+	}
+
+	static std::string FormatAccountAge(const std::string& sDate)
+	{
+		const size_t uSpace = sDate.find(' ');
+		const size_t uComma = sDate.find(',');
+		if (uSpace == std::string::npos || uComma == std::string::npos || uComma <= uSpace)
+			return "Unknown";
+
+		const int iMonth = MonthFromName(sDate.substr(0, uSpace));
+		const int iDay = std::atoi(sDate.c_str() + uSpace + 1);
+		const int iYear = std::atoi(sDate.c_str() + uComma + 1);
+		if (iMonth < 0 || iDay < 1 || iDay > 31 || iYear < 2003 || iYear > 2100)
+			return "Unknown";
+
+		std::tm tJoined = {};
+		tJoined.tm_year = iYear - 1900;
+		tJoined.tm_mon = iMonth;
+		tJoined.tm_mday = iDay;
+		tJoined.tm_hour = 12;
+		const std::time_t tJoinedTime = _mkgmtime(&tJoined);
+		const std::time_t tNow = std::time(nullptr);
+		if (tJoinedTime <= 0 || tNow <= tJoinedTime)
+			return "Unknown";
+
+		std::tm tNowTm = {};
+		gmtime_s(&tNowTm, &tNow);
+		int iYears = tNowTm.tm_year - tJoined.tm_year;
+		int iMonths = tNowTm.tm_mon - tJoined.tm_mon;
+		if (tNowTm.tm_mday < tJoined.tm_mday)
+			iMonths--;
+		if (iMonths < 0)
+			iYears--, iMonths += 12;
+		if (iYears < 0)
+			return "Unknown";
+		if (iYears == 0 && iMonths == 0)
+			return "Less than a month";
+
+		std::string sOut;
+		if (iYears > 0)
+			sOut += std::format("{} year{}", iYears, iYears == 1 ? "" : "s");
+		if (iMonths > 0)
+		{
+			if (!sOut.empty())
+				sOut += " ";
+			sOut += std::format("{} month{}", iMonths, iMonths == 1 ? "" : "s");
+		}
+		return sOut;
+	}
+
+	static DWORD WINAPI FetchAccountAgeThread(LPVOID)
+	{
+		std::string sSteamID;
+		{
+			std::lock_guard tLock(s_Mutex);
+			sSteamID = s_SteamID;
+		}
+
+		std::string sResult = "Unavailable";
+		if (!sSteamID.empty())
+		{
+			const std::wstring sPath = L"/profiles/" + std::wstring(sSteamID.begin(), sSteamID.end()) + L"/?xml=1";
+			HINTERNET hSession = WinHttpOpen(L"SvarogOrigin/1.0", WINHTTP_ACCESS_TYPE_DEFAULT_PROXY, WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
+			if (hSession)
+			{
+				WinHttpSetTimeouts(hSession, 2000, 2000, 2000, 2000);
+				HINTERNET hConnect = WinHttpConnect(hSession, L"steamcommunity.com", INTERNET_DEFAULT_HTTPS_PORT, 0);
+				if (hConnect)
+				{
+					HINTERNET hRequest = WinHttpOpenRequest(hConnect, L"GET", sPath.c_str(), nullptr, WINHTTP_NO_REFERER, WINHTTP_DEFAULT_ACCEPT_TYPES, WINHTTP_FLAG_SECURE);
+					if (hRequest)
+					{
+						if (WinHttpSendRequest(hRequest, WINHTTP_NO_ADDITIONAL_HEADERS, 0, WINHTTP_NO_REQUEST_DATA, 0, 0, 0)
+							&& WinHttpReceiveResponse(hRequest, nullptr))
+						{
+							DWORD dwStatus = 0, dwStatusSize = sizeof(dwStatus);
+							if (WinHttpQueryHeaders(hRequest, WINHTTP_QUERY_STATUS_CODE | WINHTTP_QUERY_FLAG_NUMBER, WINHTTP_HEADER_NAME_BY_INDEX, &dwStatus, &dwStatusSize, WINHTTP_NO_HEADER_INDEX)
+								&& dwStatus == 200)
+							{
+								std::string sBody;
+								DWORD dwAvailable = 0;
+								while (WinHttpQueryDataAvailable(hRequest, &dwAvailable) && dwAvailable > 0 && sBody.size() < 65536)
+								{
+									std::string sChunk(dwAvailable, '\0');
+									DWORD dwRead = 0;
+									if (!WinHttpReadData(hRequest, sChunk.data(), dwAvailable, &dwRead) || !dwRead)
+										break;
+									sBody.append(sChunk.data(), dwRead);
+								}
+
+								sResult = "Hidden";
+								if (const size_t uStart = sBody.find("<memberSince>"); uStart != std::string::npos)
+								{
+									const size_t uBegin = uStart + std::strlen("<memberSince>");
+									if (const size_t uEnd = sBody.find("</memberSince>", uBegin); uEnd != std::string::npos)
+									{
+										std::string sDate = sBody.substr(uBegin, uEnd - uBegin);
+										if (const size_t uCData = sDate.find("<![CDATA["); uCData != std::string::npos)
+											sDate.erase(uCData, std::strlen("<![CDATA["));
+										if (const size_t uCData = sDate.find("]]>"); uCData != std::string::npos)
+											sDate.erase(uCData, std::strlen("]]>"));
+										if (!sDate.empty())
+											sResult = FormatAccountAge(sDate);
+									}
+								}
+							}
+						}
+						WinHttpCloseHandle(hRequest);
+					}
+					WinHttpCloseHandle(hConnect);
+				}
+				WinHttpCloseHandle(hSession);
+			}
+		}
+
+		{
+			std::lock_guard tLock(s_Mutex);
+			s_AccountAge = sResult;
+		}
+		return 0;
+	}
+
+	void Initialize()
+	{
+		std::lock_guard tLock(s_Mutex);
+		if (s_hAgeThread)
+			return;
+
+		std::string sName = "Unknown";
+		std::string sID;
+		if (I::SteamFriends)
+		{
+			if (const char* pName = I::SteamFriends->GetPersonaName(); pName && *pName)
+				sName = pName;
+		}
+		if (I::SteamUser)
+		{
+			const CSteamID tID = I::SteamUser->GetSteamID();
+			if (const uint64_t uID = tID.ConvertToUint64(); uID)
+				sID = std::to_string(uID);
+		}
+
+		s_SteamName = std::move(sName);
+		s_SteamID = std::move(sID);
+		s_AccountAge = s_SteamID.empty() ? "Unavailable" : "Checking...";
+		if (!s_SteamID.empty())
+			s_hAgeThread = CreateThread(nullptr, 0, FetchAccountAgeThread, nullptr, 0, nullptr);
+	}
+
+	void Shutdown()
+	{
+		HANDLE hThread = nullptr;
+		{
+			std::lock_guard tLock(s_Mutex);
+			hThread = s_hAgeThread;
+			s_hAgeThread = nullptr;
+		}
+		if (hThread)
+		{
+			WaitForSingleObject(hThread, 7000);
+			CloseHandle(hThread);
+		}
+	}
+
+	std::string GetName()
+	{
+		std::lock_guard tLock(s_Mutex);
+		return s_SteamName;
+	}
+
+	std::string GetAccountAge()
+	{
+		std::lock_guard tLock(s_Mutex);
+		return s_AccountAge;
+	}
+
+	std::string GetSteamID()
+	{
+		std::lock_guard tLock(s_Mutex);
+		return s_SteamID;
+	}
+}
+
 void CCore::Load()
 {
 	if (m_bUnload = m_bFailed = FNV1A::Hash32(GetProcessName(GetCurrentProcessId()).c_str()) != FNV1A::Hash32Const("tf_win64.exe"))
@@ -227,6 +441,7 @@ void CCore::Load()
 	F::Materials.LoadMaterials();
 	H::Fonts.Reload();
 	F::Configs.LoadConfig(F::Configs.m_sCurrentConfig, false);
+	SvarogUser::Initialize();
 	SvarogAudio::PlayLoad();
 
 	SDK::Output("SvarogOrigin", "Loaded", INFO_COLOR, OUTPUT_CONSOLE | OUTPUT_TOAST | OUTPUT_MENU | OUTPUT_DEBUG, ICON_MD_INFO);
@@ -251,6 +466,8 @@ void CCore::Unload()
 		LogFailText();
 		return;
 	}
+
+	SvarogUser::Shutdown();
 
 	G::Unload = true;
 	m_bFailed2 = !U::Hooks.Unload() || m_bFailed2;

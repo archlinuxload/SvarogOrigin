@@ -13,6 +13,7 @@ public:
 	void LoadColors();
 	void LoadFonts();
 	void LoadStyle();
+	void DrawLoading();
 
 	int Cursor = 2;
 
@@ -33,6 +34,7 @@ public:
 	ImFont* FontBold = nullptr;
 	ImFont* FontLarge = nullptr;
 	ImFont* FontMono = nullptr;
+	ImFont* FontTitle = nullptr;
 
 	ImFont* IconFont = nullptr;
 

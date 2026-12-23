@@ -1,7 +1,14 @@
 #include "Render.h"
 
 #include "../../Hooks/Direct3DDevice9.h"
+#include "../../Core/Core.h"
 #include <ImGui/imgui_impl_win32.h>
+#include <chrono>
+#include <cmath>
+#include <string>
+#include <algorithm>
+#include <cfloat>
+#include <format>
 #include "Fonts/MaterialDesign/MaterialIcons.h"
 #include "Fonts/MaterialDesign/IconDefinitions.h"
 #include "Fonts/CascadiaMono/CascadiaMono.h"
@@ -33,6 +40,7 @@ void CRender::Render(IDirect3DDevice9* pDevice)
 	ImGui::NewFrame();
 
 	F::Menu.Render();
+	DrawLoading();
 
 	ImGui::EndFrame();
 	ImGui::Render();
@@ -106,12 +114,14 @@ void CRender::LoadFonts()
 	FontBold = io.Fonts->AddFontFromFileTTF(R"(C:\Windows\Fonts\verdanab.ttf)", H::Draw.Scale(13), &tFontConfig);
 	FontLarge = io.Fonts->AddFontFromFileTTF(R"(C:\Windows\Fonts\verdana.ttf)", H::Draw.Scale(14), &tFontConfig);
 	FontMono = io.Fonts->AddFontFromFileTTF(R"(C:\Windows\Fonts\cour.ttf)", H::Draw.Scale(16), &tFontConfig); // windows mono font installed by default
+	FontTitle = io.Fonts->AddFontFromFileTTF(R"(C:\Windows\Fonts\verdanab.ttf)", H::Draw.Scale(44), &tFontConfig);
 #else
 	FontSmall = io.Fonts->AddFontFromMemoryCompressedTTF(RobotoMedium_compressed_data, RobotoMedium_compressed_size, H::Draw.Scale(12), &tFontConfig);
 	FontRegular = io.Fonts->AddFontFromMemoryCompressedTTF(RobotoMedium_compressed_data, RobotoMedium_compressed_size, H::Draw.Scale(13), &tFontConfig);
 	FontBold = io.Fonts->AddFontFromMemoryCompressedTTF(RobotoBlack_compressed_data, RobotoBlack_compressed_size, H::Draw.Scale(13), &tFontConfig);
 	FontLarge = io.Fonts->AddFontFromMemoryCompressedTTF(RobotoMedium_compressed_data, RobotoMedium_compressed_size, H::Draw.Scale(15), &tFontConfig);
 	FontMono = io.Fonts->AddFontFromMemoryCompressedTTF(CascadiaMono_compressed_data, CascadiaMono_compressed_size, H::Draw.Scale(15), &tFontConfig);
+	FontTitle = io.Fonts->AddFontFromMemoryCompressedTTF(RobotoBlack_compressed_data, RobotoBlack_compressed_size, H::Draw.Scale(44), &tFontConfig);
 #endif
 
 	ImFontConfig tIconConfig;
@@ -143,6 +153,180 @@ void CRender::LoadStyle()
 	style.WindowBorderSize = 0.f;
 	style.WindowPadding = { 0, 0 };
 	style.WindowRounding = H::Draw.Scale(12);
+}
+
+void CRender::DrawLoading()
+{
+	using namespace ImGui;
+	using namespace std::chrono;
+
+	static const auto tStart = steady_clock::now();
+	constexpr float flDuration = 5.4f;
+	constexpr float flFadeIn = 0.45f;
+	constexpr float flFadeOut = 0.85f;
+
+	const float flElapsed = duration<float>(steady_clock::now() - tStart).count();
+	if (flElapsed >= flDuration)
+		return;
+
+	auto fEaseOutCubic = [](float flT)
+	{
+		flT = std::clamp(flT, 0.f, 1.f);
+		const float flU = 1.f - flT;
+		return 1.f - flU * flU * flU;
+	};
+	auto fEaseInOutCubic = [](float flT)
+	{
+		flT = std::clamp(flT, 0.f, 1.f);
+		return flT < 0.5f ? 4.f * flT * flT * flT : 1.f - powf(-2.f * flT + 2.f, 3.f) * 0.5f;
+	};
+
+	float flBgAlpha = flElapsed < flFadeIn ? fEaseOutCubic(flElapsed / flFadeIn) : 1.f;
+	if (flElapsed > flDuration - flFadeOut)
+		flBgAlpha = 1.f - fEaseInOutCubic((flElapsed - (flDuration - flFadeOut)) / flFadeOut);
+
+	auto fCol = [](float flR, float flG, float flB, float flA)
+	{
+		return ColorConvertFloat4ToU32(ImVec4(flR, flG, flB, std::clamp(flA, 0.f, 1.f)));
+	};
+
+	ImDrawList* pDrawList = GetForegroundDrawList();
+	const ImVec2 vDisplay = GetIO().DisplaySize;
+	const float flScale = std::clamp(std::min(vDisplay.x / 1920.f, vDisplay.y / 1080.f), 0.5f, 3.f);
+	const float flCx = vDisplay.x * 0.5f;
+	const float flCy = vDisplay.y * 0.5f;
+
+	const ImVec4 tAccent = F::Render.Accent.Value;
+
+	/* smooth black backdrop */
+	pDrawList->AddRectFilled({ 0.f, 0.f }, vDisplay, fCol(0.016f, 0.018f, 0.024f, flBgAlpha));
+
+	/* subtle ambient glow */
+	const float flGlowY = flCy - 18.f * flScale;
+	for (int i = 0; i < 10; i++)
+	{
+		const float flRadius = (330.f - i * 29.f) * flScale;
+		const float flAlpha = (0.009f + i * 0.0022f) * flBgAlpha;
+		pDrawList->AddCircleFilled({ flCx, flGlowY }, flRadius, fCol(tAccent.x, tAccent.y, tAccent.z, flAlpha), 64);
+	}
+
+	/* title */
+	const char* sTitle = !Vars::Menu::CheatTitle.Value.empty() ? Vars::Menu::CheatTitle.Value.c_str() : "SvarogOrigin";
+	ImFont* pTitleFont = FontTitle ? FontTitle : GetFont();
+	const float flTitlePx = 44.f * flScale;
+	const ImVec2 vTitleSize = pTitleFont->CalcTextSizeA(flTitlePx, FLT_MAX, 0.f, sTitle);
+	const float flTitleEntry = fEaseOutCubic((flElapsed - 0.18f) / 0.85f);
+	const float flTitleAlpha = flTitleEntry * flBgAlpha;
+	const float flTitleY = flCy - 142.f * flScale + (1.f - flTitleEntry) * 22.f * flScale;
+	const ImVec2 vTitlePos = { flCx - vTitleSize.x * 0.5f, flTitleY };
+
+	for (const ImVec2& vOffset : { ImVec2(-2.f, 0.f), ImVec2(2.f, 0.f), ImVec2(0.f, -2.f), ImVec2(0.f, 2.f) })
+		pDrawList->AddText(pTitleFont, flTitlePx, vTitlePos + vOffset * flScale, fCol(tAccent.x, tAccent.y, tAccent.z, 0.16f * flTitleAlpha), sTitle);
+	pDrawList->AddText(pTitleFont, flTitlePx, vTitlePos, fCol(0.95f, 0.96f, 0.985f, flTitleAlpha), sTitle);
+
+	/* version pill above title */
+	{
+		ImFont* pSmallFont = FontBold ? FontBold : pTitleFont;
+		const float flPx = 12.f * flScale;
+		const ImVec2 vTextSize = pSmallFont->CalcTextSizeA(flPx, FLT_MAX, 0.f, SVAROG_VERSION);
+		const float flPillW = vTextSize.x + 20.f * flScale;
+		const float flPillH = 22.f * flScale;
+		const ImVec2 vPillMin = { flCx - flPillW * 0.5f, flTitleY - 34.f * flScale };
+		const ImVec2 vPillMax = { vPillMin.x + flPillW, vPillMin.y + flPillH };
+		pDrawList->AddRectFilled(vPillMin, vPillMax, fCol(tAccent.x, tAccent.y, tAccent.z, 0.12f * flTitleAlpha), flPillH * 0.5f);
+		pDrawList->AddRect(vPillMin, vPillMax, fCol(tAccent.x, tAccent.y, tAccent.z, 0.45f * flTitleAlpha), flPillH * 0.5f, 0, 1.f * flScale);
+		pDrawList->AddText(pSmallFont, flPx, { flCx - vTextSize.x * 0.5f, vPillMin.y + (flPillH - vTextSize.y) * 0.5f }, fCol(tAccent.x, tAccent.y, tAccent.z, 0.95f * flTitleAlpha), SVAROG_VERSION);
+	}
+
+	/* accent divider under title */
+	const float flLineY = flTitleY + vTitleSize.y + 10.f * flScale;
+	const float flLineHalf = vTitleSize.x * 0.5f * fEaseOutCubic((flElapsed - 0.4f) / 0.85f);
+	if (flLineHalf > 1.f)
+	{
+		const float flLineH = 2.f * flScale;
+		const ImVec2 vLineMin = { flCx - flLineHalf, flLineY };
+		const ImVec2 vLineMax = { flCx + flLineHalf, flLineY + flLineH };
+		const ImU32 uLine = fCol(tAccent.x, tAccent.y, tAccent.z, 0.9f * flTitleAlpha);
+		pDrawList->AddRectFilledMultiColor(vLineMin, vLineMax, fCol(tAccent.x, tAccent.y, tAccent.z, 0.f), uLine, uLine, fCol(tAccent.x, tAccent.y, tAccent.z, 0.f));
+	}
+
+	/* emblem under title */
+	const float flEmblemEntry = fEaseOutCubic((flElapsed - 0.52f) / 0.8f);
+	const float flEmblemAlpha = flEmblemEntry * flBgAlpha;
+	const float flEmblemSize = 68.f * flScale;
+	const float flEmblemTop = flLineY + 30.f * flScale + (1.f - flEmblemEntry) * 16.f * flScale;
+	ImVec2 vEmblemCenter = { flCx, flEmblemTop + flEmblemSize * 0.5f };
+	{
+		const ImVec2 vEmblemMin = { flCx - flEmblemSize * 0.5f, flEmblemTop };
+		const ImVec2 vEmblemMax = { flCx + flEmblemSize * 0.5f, flEmblemTop + flEmblemSize };
+		pDrawList->AddRectFilled(vEmblemMin, vEmblemMax, fCol(tAccent.x, tAccent.y, tAccent.z, 0.13f * flEmblemAlpha), 20.f * flScale);
+		pDrawList->AddRect(vEmblemMin + ImVec2(1.f, 1.f) * flScale, vEmblemMax - ImVec2(1.f, 1.f) * flScale, fCol(tAccent.x, tAccent.y, tAccent.z, 0.55f * flEmblemAlpha), 20.f * flScale, 0, 1.5f * flScale);
+
+		const float flSunRadius = 7.f * flScale * (1.f + 0.06f * sinf(flElapsed * 3.2f));
+		const float flRotation = flElapsed * 0.55f;
+		for (int i = 0; i < 8; i++)
+		{
+			const float flAngle = flRotation + i * (3.14159265358979323846f / 4.f);
+			const ImVec2 vDir = { cosf(flAngle), sinf(flAngle) };
+			pDrawList->AddLine(vEmblemCenter + vDir * (flSunRadius * 1.55f), vEmblemCenter + vDir * (flSunRadius * 2.35f), fCol(tAccent.x, tAccent.y, tAccent.z, 0.95f * flEmblemAlpha), 2.f * flScale);
+		}
+		pDrawList->AddCircle(vEmblemCenter, flSunRadius * 2.6f, fCol(tAccent.x, tAccent.y, tAccent.z, 0.28f * flEmblemAlpha), 40, 1.2f * flScale);
+		pDrawList->AddCircleFilled(vEmblemCenter, flSunRadius, fCol(tAccent.x, tAccent.y, tAccent.z, flEmblemAlpha), 32);
+	}
+
+	/* author */
+	const float flBylineEntry = fEaseOutCubic((flElapsed - 0.78f) / 0.7f);
+	const float flBylineAlpha = flBylineEntry * flBgAlpha;
+	const float flBylineY = flEmblemTop + flEmblemSize + 20.f * flScale;
+	{
+		ImFont* pByFont = FontRegular ? FontRegular : GetFont();
+		const float flPx = 17.f * flScale;
+		const char* sBy = "by ";
+		const char* sAuthor = "archlinuxload";
+		const ImVec2 vBySize = pByFont->CalcTextSizeA(flPx, FLT_MAX, 0.f, sBy);
+		const ImVec2 vAuthorSize = pByFont->CalcTextSizeA(flPx, FLT_MAX, 0.f, sAuthor);
+		const float flTotalW = vBySize.x + vAuthorSize.x;
+		const float flStartX = flCx - flTotalW * 0.5f;
+		pDrawList->AddText(pByFont, flPx, { flStartX, flBylineY }, fCol(0.62f, 0.65f, 0.72f, flBylineAlpha), sBy);
+		pDrawList->AddText(pByFont, flPx, { flStartX + vBySize.x, flBylineY }, fCol(tAccent.x, tAccent.y, tAccent.z, flBylineAlpha), sAuthor);
+	}
+
+	/* progress line */
+	const float flProgressEntry = fEaseOutCubic((flElapsed - 0.65f) / 0.6f) * flBgAlpha;
+	const float flBarW = 260.f * flScale;
+	const float flBarH = 3.f * flScale;
+	const float flBarX = flCx - flBarW * 0.5f;
+	const float flBarY = flBylineY + 46.f * flScale;
+	const float flProgress = fEaseInOutCubic(flElapsed / (flDuration - flFadeOut));
+	{
+		pDrawList->AddRectFilled({ flBarX, flBarY }, { flBarX + flBarW, flBarY + flBarH }, fCol(1.f, 1.f, 1.f, 0.08f * flProgressEntry), flBarH * 0.5f);
+		const float flFillW = flBarW * flProgress;
+		if (flFillW > 1.f)
+		{
+			const ImU32 uLeft = fCol(tAccent.x, tAccent.y, tAccent.z, 0.35f * flProgressEntry);
+			const ImU32 uRight = fCol(tAccent.x, tAccent.y, tAccent.z, 0.95f * flProgressEntry);
+			pDrawList->AddRectFilledMultiColor({ flBarX, flBarY }, { flBarX + flFillW, flBarY + flBarH }, uLeft, uRight, uRight, uLeft);
+			pDrawList->AddCircleFilled({ flBarX + flFillW, flBarY + flBarH * 0.5f }, 3.f * flScale, fCol(0.98f, 0.86f, 0.62f, flProgressEntry), 16);
+		}
+	}
+
+	/* steam user info */
+	const float flInfoEntry = fEaseOutCubic((flElapsed - 0.95f) / 0.75f);
+	const float flInfoAlpha = flInfoEntry * flBgAlpha;
+	if (flInfoAlpha > 0.01f)
+	{
+		ImFont* pInfoFont = FontRegular ? FontRegular : GetFont();
+		const float flPx = 14.f * flScale;
+		const std::string sInfo = std::format("{}   ·   Steam age: {}", SvarogUser::GetName(), SvarogUser::GetAccountAge());
+		const ImVec2 vInfoSize = pInfoFont->CalcTextSizeA(flPx, FLT_MAX, 0.f, sInfo.c_str());
+		const float flPillW = vInfoSize.x + 32.f * flScale;
+		const float flPillH = 30.f * flScale;
+		const ImVec2 vPillMin = { flCx - flPillW * 0.5f, flBarY + 24.f * flScale };
+		const ImVec2 vPillMax = { vPillMin.x + flPillW, vPillMin.y + flPillH };
+		pDrawList->AddRectFilled(vPillMin, vPillMax, fCol(1.f, 1.f, 1.f, 0.045f * flInfoAlpha), flPillH * 0.5f);
+		pDrawList->AddRect(vPillMin, vPillMax, fCol(1.f, 1.f, 1.f, 0.07f * flInfoAlpha), flPillH * 0.5f, 0, 1.f * flScale);
+		pDrawList->AddText(pInfoFont, flPx, { flCx - vInfoSize.x * 0.5f, vPillMin.y + (flPillH - vInfoSize.y) * 0.5f }, fCol(0.70f, 0.73f, 0.80f, flInfoAlpha), sInfo.c_str());
+	}
 }
 
 void CRender::Initialize(IDirect3DDevice9* pDevice)
