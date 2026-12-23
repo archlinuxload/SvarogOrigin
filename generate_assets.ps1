@@ -61,7 +61,7 @@ $linePen.Dispose()
 
 $subFont = New-Object System.Drawing.Font('Segoe UI', 28, [System.Drawing.FontStyle]::Regular)
 $gray = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(176, 182, 192))
-$g.DrawString('Amalgam fork for x64 Team Fortress 2', $subFont, $gray, 606, 382)
+$g.DrawString('SvaOrg.cc fork for x64 Team Fortress 2', $subFont, $gray, 606, 382)
 $gray.Dispose()
 $bmp.Save((Join-Path $dir 'svarogorigin_banner.png'), [System.Drawing.Imaging.ImageFormat]::Png)
 $g.Dispose(); $bmp.Dispose()
@@ -78,5 +78,5 @@ Draw-ForgeSun $g 256 256 120
 $bmp.Save((Join-Path $dir 'svarogorigin_logo.png'), [System.Drawing.Imaging.ImageFormat]::Png)
 $g.Dispose(); $bmp.Dispose()
 
-Get-ChildItem -LiteralPath $dir -Filter 'amalgam_*' -File | Remove-Item -Force
+Get-ChildItem -LiteralPath $dir -Filter 'svaorg.cc_*' -File | Remove-Item -Force
 'assets regenerated'

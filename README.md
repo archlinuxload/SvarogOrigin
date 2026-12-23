@@ -2,11 +2,11 @@
 
   ## <img src=".github/assets/svarogorigin_banner.png" alt="SvarogOrigin" width="800">
 
-  **SvarogOrigin** — fork of [Amalgam](https://github.com/rei-2/Amalgam) for x64 Team Fortress 2.
+  **SvarogOrigin** — SvaOrg.cc fork for x64 Team Fortress 2.
 
-  Internal DLL for Team Fortress 2. Built from the Amalgam codebase by rei-2.
+  Internal DLL for Team Fortress 2, based on the SvaOrg.cc codebase.
 
-  <sub>Original Amalgam documentation and feature list: [Amalgam wiki](https://github.com/rei-2/Amalgam/wiki).</sub>
+  <sub>SvaOrg.cc documentation and feature list: see the SvaOrg.cc repository.</sub>
 
   <sub>Licensed under the Do What The F*ck You Want To Public License. See [LICENSE.md](LICENSE.md).</sub>
 
