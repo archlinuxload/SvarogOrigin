@@ -24,6 +24,7 @@ static inline void StorePlayer(CTFPlayer* pPlayer, CTFPlayer* pLocal, Group_t* p
 	tCache.m_flAlpha = pGroup->m_tColor.a / 255.f;
 	tCache.m_tColor = F::Groups.GetColor(pPlayer, pGroup).Alpha(255);
 	tCache.m_bBox = pGroup->m_iESP & ESPEnum::Box;
+	tCache.m_bBoxFill = pGroup->m_iESP & ESPEnum::BoxFill;
 	tCache.m_bBones = pGroup->m_iESP & ESPEnum::Bones;
 
 	if (pGroup->m_iESP & ESPEnum::Distance && !bLocal)
@@ -387,6 +388,7 @@ static inline void StoreBuilding(CBaseObject* pBuilding, CTFPlayer* pLocal, Grou
 	tCache.m_flAlpha = pGroup->m_tColor.a / 255.f;
 	tCache.m_tColor = F::Groups.GetColor(pOwner ? pOwner : pBuilding, pGroup).Alpha(255);
 	tCache.m_bBox = pGroup->m_iESP & ESPEnum::Box;
+	tCache.m_bBoxFill = pGroup->m_iESP & ESPEnum::BoxFill;
 
 	if (pGroup->m_iESP & ESPEnum::Distance)
 	{
@@ -506,6 +508,7 @@ static inline void StoreProjectile(CBaseEntity* pProjectile, CTFPlayer* pLocal, 
 	tCache.m_flAlpha = pGroup->m_tColor.a / 255.f;
 	tCache.m_tColor = F::Groups.GetColor(pOwner ? pOwner : pProjectile, pGroup);
 	tCache.m_bBox = pGroup->m_iESP & ESPEnum::Box;
+	tCache.m_bBoxFill = pGroup->m_iESP & ESPEnum::BoxFill;
 
 	if (pGroup->m_iESP & ESPEnum::Distance)
 	{
@@ -601,6 +604,7 @@ static inline void StoreObjective(CBaseEntity* pObjective, CTFPlayer* pLocal, Gr
 	tCache.m_flAlpha = pGroup->m_tColor.a / 255.f;
 	tCache.m_tColor = F::Groups.GetColor(pObjective, pGroup);
 	tCache.m_bBox = pGroup->m_iESP & ESPEnum::Box;
+	tCache.m_bBoxFill = pGroup->m_iESP & ESPEnum::BoxFill;
 
 	if (pGroup->m_iESP & ESPEnum::Distance)
 	{
@@ -649,6 +653,7 @@ static inline void StoreMisc(CBaseEntity* pEntity, CTFPlayer* pLocal, Group_t* p
 	tCache.m_flAlpha = pGroup->m_tColor.a / 255.f;
 	tCache.m_tColor = F::Groups.GetColor(pEntity, pGroup);
 	tCache.m_bBox = pGroup->m_iESP & ESPEnum::Box;
+	tCache.m_bBoxFill = pGroup->m_iESP & ESPEnum::BoxFill;
 
 	if (pGroup->m_iESP & ESPEnum::Distance)
 	{
@@ -765,6 +770,8 @@ void CESP::DrawPlayers()
 		int lOffset = 0, rOffset = 0, bOffset = 0, tOffset = 0;
 		I::MatSystemSurface->DrawSetAlphaMultiplier(tCache.m_flAlpha);
 		
+		if (tCache.m_bBoxFill)
+			H::Draw.FillRect(x, y, w, h, tCache.m_tColor.Alpha(45));
 		if (tCache.m_bBox)
 			H::Draw.LineRectOutline(x, y, w, h, tCache.m_tColor, { 0, 0, 0, 255 });
 
@@ -898,6 +905,8 @@ void CESP::DrawBuildings()
 		int lOffset = 0, rOffset = 0, bOffset = 0, tOffset = 0;
 		I::MatSystemSurface->DrawSetAlphaMultiplier(tCache.m_flAlpha);
 
+		if (tCache.m_bBoxFill)
+			H::Draw.FillRect(x, y, w, h, tCache.m_tColor.Alpha(45));
 		if (tCache.m_bBox)
 			H::Draw.LineRectOutline(x, y, w, h, tCache.m_tColor, { 0, 0, 0, 255 });
 		for (auto& [iMode, flPercent, tColor, tOverfill, bAdjust] : tCache.m_vBars)
@@ -975,6 +984,8 @@ void CESP::DrawWorld()
 		int lOffset = 0, rOffset = 0, bOffset = 0, tOffset = 0;
 		I::MatSystemSurface->DrawSetAlphaMultiplier(tCache.m_flAlpha);
 
+		if (tCache.m_bBoxFill)
+			H::Draw.FillRect(x, y, w, h, tCache.m_tColor.Alpha(45));
 		if (tCache.m_bBox)
 			H::Draw.LineRectOutline(x, y, w, h, tCache.m_tColor, { 0, 0, 0, 255 });
 

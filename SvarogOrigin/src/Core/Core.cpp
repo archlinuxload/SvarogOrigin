@@ -10,6 +10,13 @@
 #include "../Features/Spectate/Spectate.h"
 #include "../SDK/Events/Events.h"
 #include <Psapi.h>
+#include <mmsystem.h>
+#include <vector>
+#include <cmath>
+#include <algorithm>
+#include <cstdint>
+#include <cstring>
+#pragma comment(lib, "winmm.lib")
 
 static inline std::string GetProcessName(DWORD dwProcessID)
 {
@@ -77,6 +84,71 @@ void CCore::LogFailText()
 	SDK::Output("Failed to load", m_ssFailStream.str().c_str(), {}, OUTPUT_DEBUG, nullptr, MB_OK | MB_ICONERROR);
 }
 
+static void PlayLoadSound()
+{
+	static constexpr int iSampleRate = 44100;
+	static constexpr double dPi = 3.14159265358979323846;
+	struct Note_t { float flFreq, flStart, flDuration; };
+	static constexpr Note_t aNotes[] = {
+		{ 523.25f, 0.00f, 0.14f }, // C5
+		{ 659.25f, 0.11f, 0.14f }, // E5
+		{ 783.99f, 0.22f, 0.16f }, // G5
+		{ 1046.50f, 0.36f, 0.40f } // C6
+	};
+
+	const int iSamples = int(iSampleRate * 0.80f);
+	const int iDataSize = iSamples * 2;
+	std::vector<byte> vWav(44 + iDataSize, 0);
+	auto write32 = [&](int iOffset, uint32_t uValue) { std::memcpy(vWav.data() + iOffset, &uValue, 4); };
+	auto write16 = [&](int iOffset, uint16_t uValue) { std::memcpy(vWav.data() + iOffset, &uValue, 2); };
+
+	std::memcpy(vWav.data(), "RIFF", 4);
+	write32(4, 36 + iDataSize);
+	std::memcpy(vWav.data() + 8, "WAVEfmt ", 8);
+	write32(16, 16);
+	write16(20, 1);
+	write16(22, 1);
+	write32(24, iSampleRate);
+	write32(28, iSampleRate * 2);
+	write16(32, 2);
+	write16(34, 16);
+	std::memcpy(vWav.data() + 36, "data", 4);
+	write32(40, iDataSize);
+
+	for (int i = 0; i < iSamples; i++)
+	{
+		double dTime = double(i) / iSampleRate;
+		double dSample = 0.0;
+		for (const auto& tNote : aNotes)
+		{
+			if (dTime < tNote.flStart || dTime >= tNote.flStart + tNote.flDuration)
+				continue;
+			double dLocal = dTime - tNote.flStart;
+			double dEnv = std::min(1.0, dLocal / 0.008) * std::exp(-5.5 * dLocal / tNote.flDuration);
+			double dPhase = 2.0 * dPi * tNote.flFreq * dLocal;
+			dSample += dEnv * (std::sin(dPhase) + 0.35 * std::sin(dPhase * 2.0) + 0.12 * std::sin(dPhase * 3.0));
+		}
+		dSample *= 0.22;
+		int16_t sSample = int16_t(std::clamp(dSample, -1.0, 1.0) * 32767.0);
+		std::memcpy(vWav.data() + 44 + i * 2, &sSample, 2);
+	}
+
+	PlaySoundW(reinterpret_cast<LPCWSTR>(vWav.data()), nullptr, SND_MEMORY | SND_NODEFAULT | SND_SYNC);
+}
+
+static DWORD WINAPI LoadSoundThread(LPVOID)
+{
+	PlayLoadSound();
+	return 0;
+}
+
+static void PlayLoadSoundAsync()
+{
+	HANDLE hThread = CreateThread(nullptr, 0, LoadSoundThread, nullptr, 0, nullptr);
+	if (hThread)
+		CloseHandle(hThread);
+}
+
 void CCore::Load()
 {
 	if (m_bUnload = m_bFailed = FNV1A::Hash32(GetProcessName(GetCurrentProcessId()).c_str()) != FNV1A::Hash32Const("tf_win64.exe"))
@@ -115,6 +187,7 @@ void CCore::Load()
 	F::Materials.LoadMaterials();
 	H::Fonts.Reload();
 	F::Configs.LoadConfig(F::Configs.m_sCurrentConfig, false);
+	PlayLoadSoundAsync();
 
 	SDK::Output("SvarogOrigin", "Loaded", INFO_COLOR, OUTPUT_CONSOLE | OUTPUT_TOAST | OUTPUT_MENU | OUTPUT_DEBUG, ICON_MD_INFO);
 }

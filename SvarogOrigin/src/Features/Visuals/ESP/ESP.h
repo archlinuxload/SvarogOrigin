@@ -24,6 +24,7 @@ struct EntityCache_t
 	std::vector<Text_t> m_vText = {};
 	Color_t m_tColor = {};
 	bool m_bBox = false;
+	bool m_bBoxFill = false;
 };
 
 struct BuildingCache_t : EntityCache_t

@@ -1,4 +1,6 @@
 #include "AimbotHitscan.h"
+#include <algorithm>
+#include <random>
 
 #include "../Aimbot.h"
 #include "../../Ticks/Ticks.h"
@@ -604,9 +606,20 @@ bool CAimbotHitscan::Aim(const Vec3& vCurAngle, Vec3 vToAngle, Vec3& vOut, int i
 		vOut = vToAngle;
 		break;
 	case Vars::Aimbot::General::AimTypeEnum::Smooth:
-		vOut = vCurAngle.LerpAngle(vToAngle, Vars::Aimbot::General::AssistStrength.Value / 100.f);
+	{
+		float flSmooth = Vars::Aimbot::General::AssistStrength.Value / 100.f;
+		if (float flHumanize = Vars::Aimbot::General::Humanize.Value / 100.f; flHumanize > 0.f)
+		{
+			static std::mt19937 tRng(std::random_device{}());
+			std::uniform_real_distribution<float> tNoise(-1.f, 1.f);
+			flSmooth = std::clamp(flSmooth * (1.f + tNoise(tRng) * flHumanize * 0.35f), 0.01f, 1.f);
+			vToAngle.x += tNoise(tRng) * flHumanize * 1.5f;
+			vToAngle.y += tNoise(tRng) * flHumanize * 1.5f;
+		}
+		vOut = vCurAngle.LerpAngle(vToAngle, flSmooth);
 		bReturn = true;
 		break;
+	}
 	case Vars::Aimbot::General::AimTypeEnum::Assistive:
 		Vec3 vMouseDelta = G::CurrentUserCmd->viewangles.DeltaAngle(G::LastUserCmd->viewangles);
 		Vec3 vTargetDelta = vToAngle.DeltaAngle(G::LastUserCmd->viewangles);

@@ -898,6 +898,10 @@ namespace ImGui
 					PushStyleColor(ImGuiCol_Text, F::Render.Inactive.Value);
 				else if (iTabState == 2)
 				{
+					ImColor tPill = F::Render.Accent;
+					tPill.Value.w = 0.14f;
+					pDrawList->AddRectFilled(vDrawPos, vDrawPos + vNewSize, tPill, H::Draw.Scale(6));
+					PushStyleColor(ImGuiCol_Text, F::Render.Accent.Value);
 					switch (iBar)
 					{
 					case 1: // left
@@ -1037,7 +1041,7 @@ namespace ImGui
 
 				SetCursorPos(vOriginalPos);
 
-				if (!iTabState)
+				if (!iTabState || iTabState == 2)
 					PopStyleColor();
 
 				if (!bReverse)

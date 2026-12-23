@@ -1,4 +1,5 @@
 #include "AimbotGlobal.h"
+#include <algorithm>
 
 #include "../Aimbot.h"
 #include "../../Players/PlayerUtils.h"
@@ -12,6 +13,17 @@ std::vector<Target_t> CAimbotGlobal::ManageTargets(std::vector<Target_t>(*GetTar
 	SortTargetsPre(vTargets, iMethod);
 	vTargets.resize(std::min(size_t(iMaxTargets), vTargets.size()));
 	SortTargetsPost(vTargets, iMethod);
+
+	if (Vars::Aimbot::General::StickyTarget.Value && G::AimTarget.m_iEntIndex && vTargets.size() > 1)
+	{
+		auto it = std::find_if(vTargets.begin(), vTargets.end(), [&](const Target_t& tTarget)
+		{
+			return tTarget.m_pEntity->entindex() == G::AimTarget.m_iEntIndex;
+		});
+		if (it != vTargets.end() && it != vTargets.begin() && it->m_nPriority >= vTargets.front().m_nPriority)
+			std::rotate(vTargets.begin(), it, it + 1);
+	}
+
 	return vTargets;
 }
 

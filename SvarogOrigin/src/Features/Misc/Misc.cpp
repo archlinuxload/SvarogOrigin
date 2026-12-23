@@ -167,6 +167,38 @@ void CMisc::AutoStrafe(CTFPlayer* pLocal, CUserCmd* pCmd)
 
 		pCmd->forwardmove = flCosRot * flForward - flSinRot * flSide;
 		pCmd->sidemove = flSinRot * flForward + flCosRot * flSide;
+		break;
+	}
+	case Vars::Misc::Movement::AutoStrafeEnum::Auto:
+	{
+		static auto cl_sidespeed = H::ConVars.FindVar("cl_sidespeed");
+		if (!cl_sidespeed)
+			break;
+		Vec3 vVel = pLocal->m_vecVelocity();
+		vVel.z = 0.f;
+		float flSpeed = vVel.Length2D();
+		if (flSpeed < 5.f)
+			break;
+
+		Vec3 vVelDir = vVel / flSpeed;
+		Vec3 vForward, vRight;
+		Math::AngleVectors(pCmd->viewangles, &vForward, &vRight, nullptr);
+		vForward.z = 0.f, vRight.z = 0.f;
+		vForward.Normalize2D(), vRight.Normalize2D();
+
+		Vec3 vPerp = { vVelDir.y, -vVelDir.x, 0.f };
+		float flSideDot = vForward.x * vPerp.x + vForward.y * vPerp.y;
+		static float flSide = 1.f;
+		if (flSideDot > 0.15f)
+			flSide = 1.f;
+		else if (flSideDot < -0.15f)
+			flSide = -1.f;
+
+		Vec3 vWish = vPerp * flSide;
+		float flMoveSpeed = cl_sidespeed->GetFloat() * Math::RemapVal(Vars::Misc::Movement::AutoStrafeTurnScale.Value, 0.f, 1.f, 0.75f, 1.f);
+		pCmd->forwardmove = (vForward.x * vWish.x + vForward.y * vWish.y) * flMoveSpeed;
+		pCmd->sidemove = (vRight.x * vWish.x + vRight.y * vWish.y) * flMoveSpeed;
+		break;
 	}
 	}
 }
