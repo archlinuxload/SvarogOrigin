@@ -84,69 +84,109 @@ void CCore::LogFailText()
 	SDK::Output("Failed to load", m_ssFailStream.str().c_str(), {}, OUTPUT_DEBUG, nullptr, MB_OK | MB_ICONERROR);
 }
 
-static void PlayLoadSound()
+namespace SvarogAudio
 {
-	static constexpr int iSampleRate = 44100;
-	static constexpr double dPi = 3.14159265358979323846;
 	struct Note_t { float flFreq, flStart, flDuration; };
-	static constexpr Note_t aNotes[] = {
-		{ 523.25f, 0.00f, 0.14f }, // C5
-		{ 659.25f, 0.11f, 0.14f }, // E5
-		{ 783.99f, 0.22f, 0.16f }, // G5
-		{ 1046.50f, 0.36f, 0.40f } // C6
-	};
+	enum class SoundEnum : intptr_t { Load, MenuOpen, MenuClose };
 
-	const int iSamples = int(iSampleRate * 0.80f);
-	const int iDataSize = iSamples * 2;
-	std::vector<byte> vWav(44 + iDataSize, 0);
-	auto write32 = [&](int iOffset, uint32_t uValue) { std::memcpy(vWav.data() + iOffset, &uValue, 4); };
-	auto write16 = [&](int iOffset, uint16_t uValue) { std::memcpy(vWav.data() + iOffset, &uValue, 2); };
-
-	std::memcpy(vWav.data(), "RIFF", 4);
-	write32(4, 36 + iDataSize);
-	std::memcpy(vWav.data() + 8, "WAVEfmt ", 8);
-	write32(16, 16);
-	write16(20, 1);
-	write16(22, 1);
-	write32(24, iSampleRate);
-	write32(28, iSampleRate * 2);
-	write16(32, 2);
-	write16(34, 16);
-	std::memcpy(vWav.data() + 36, "data", 4);
-	write32(40, iDataSize);
-
-	for (int i = 0; i < iSamples; i++)
+	static void PlayChime(SoundEnum eSound)
 	{
-		double dTime = double(i) / iSampleRate;
-		double dSample = 0.0;
-		for (const auto& tNote : aNotes)
+		static constexpr int iSampleRate = 44100;
+		static constexpr double dPi = 3.14159265358979323846;
+
+		static constexpr Note_t aLoadNotes[] = {
+			{ 523.25f, 0.00f, 0.14f }, // C5
+			{ 659.25f, 0.11f, 0.14f }, // E5
+			{ 783.99f, 0.22f, 0.16f }, // G5
+			{ 1046.50f, 0.36f, 0.40f } // C6
+		};
+		static constexpr Note_t aOpenNotes[] = {
+			{ 783.99f, 0.00f, 0.13f }, // G5
+			{ 1174.66f, 0.10f, 0.22f } // D6
+		};
+		static constexpr Note_t aCloseNotes[] = {
+			{ 587.33f, 0.00f, 0.13f }, // D5
+			{ 392.00f, 0.10f, 0.22f } // G4
+		};
+
+		const Note_t* pNotes = aLoadNotes;
+		size_t uNoteCount = sizeof(aLoadNotes) / sizeof(aLoadNotes[0]);
+		float flLength = 0.80f, flGain = 0.22f;
+
+		switch (eSound)
 		{
-			if (dTime < tNote.flStart || dTime >= tNote.flStart + tNote.flDuration)
-				continue;
-			double dLocal = dTime - tNote.flStart;
-			double dEnv = std::min(1.0, dLocal / 0.008) * std::exp(-5.5 * dLocal / tNote.flDuration);
-			double dPhase = 2.0 * dPi * tNote.flFreq * dLocal;
-			dSample += dEnv * (std::sin(dPhase) + 0.35 * std::sin(dPhase * 2.0) + 0.12 * std::sin(dPhase * 3.0));
+		case SoundEnum::MenuOpen:
+			pNotes = aOpenNotes, uNoteCount = sizeof(aOpenNotes) / sizeof(aOpenNotes[0]), flLength = 0.36f, flGain = 0.20f;
+			break;
+		case SoundEnum::MenuClose:
+			pNotes = aCloseNotes, uNoteCount = sizeof(aCloseNotes) / sizeof(aCloseNotes[0]), flLength = 0.36f, flGain = 0.20f;
+			break;
+		default: break;
 		}
-		dSample *= 0.22;
-		int16_t sSample = int16_t(std::clamp(dSample, -1.0, 1.0) * 32767.0);
-		std::memcpy(vWav.data() + 44 + i * 2, &sSample, 2);
+
+		const int iSamples = int(iSampleRate * flLength);
+		const int iDataSize = iSamples * 2;
+		std::vector<byte> vWav(44 + iDataSize, 0);
+		auto write32 = [&](int iOffset, uint32_t uValue) { std::memcpy(vWav.data() + iOffset, &uValue, 4); };
+		auto write16 = [&](int iOffset, uint16_t uValue) { std::memcpy(vWav.data() + iOffset, &uValue, 2); };
+
+		std::memcpy(vWav.data(), "RIFF", 4);
+		write32(4, 36 + iDataSize);
+		std::memcpy(vWav.data() + 8, "WAVEfmt ", 8);
+		write32(16, 16);
+		write16(20, 1);
+		write16(22, 1);
+		write32(24, iSampleRate);
+		write32(28, iSampleRate * 2);
+		write16(32, 2);
+		write16(34, 16);
+		std::memcpy(vWav.data() + 36, "data", 4);
+		write32(40, iDataSize);
+
+		for (int i = 0; i < iSamples; i++)
+		{
+			double dTime = double(i) / iSampleRate;
+			double dSample = 0.0;
+			for (size_t uNote = 0; uNote < uNoteCount; uNote++)
+			{
+				const auto& tNote = pNotes[uNote];
+				if (dTime < tNote.flStart || dTime >= tNote.flStart + tNote.flDuration)
+					continue;
+				double dLocal = dTime - tNote.flStart;
+				double dEnv = std::min(1.0, dLocal / 0.008) * std::exp(-5.5 * dLocal / tNote.flDuration);
+				double dPhase = 2.0 * dPi * tNote.flFreq * dLocal;
+				dSample += dEnv * (std::sin(dPhase) + 0.35 * std::sin(dPhase * 2.0) + 0.12 * std::sin(dPhase * 3.0));
+			}
+			dSample *= flGain;
+			int16_t sSample = int16_t(std::clamp(dSample, -1.0, 1.0) * 32767.0);
+			std::memcpy(vWav.data() + 44 + i * 2, &sSample, 2);
+		}
+
+		PlaySoundW(reinterpret_cast<LPCWSTR>(vWav.data()), nullptr, SND_MEMORY | SND_NODEFAULT | SND_SYNC);
 	}
 
-	PlaySoundW(reinterpret_cast<LPCWSTR>(vWav.data()), nullptr, SND_MEMORY | SND_NODEFAULT | SND_SYNC);
-}
+	static DWORD WINAPI SoundThread(LPVOID pParam)
+	{
+		PlayChime(static_cast<SoundEnum>(reinterpret_cast<intptr_t>(pParam)));
+		return 0;
+	}
 
-static DWORD WINAPI LoadSoundThread(LPVOID)
-{
-	PlayLoadSound();
-	return 0;
-}
+	static void PlayAsync(SoundEnum eSound)
+	{
+		HANDLE hThread = CreateThread(nullptr, 0, SoundThread, reinterpret_cast<LPVOID>(static_cast<intptr_t>(eSound)), 0, nullptr);
+		if (hThread)
+			CloseHandle(hThread);
+	}
 
-static void PlayLoadSoundAsync()
-{
-	HANDLE hThread = CreateThread(nullptr, 0, LoadSoundThread, nullptr, 0, nullptr);
-	if (hThread)
-		CloseHandle(hThread);
+	void PlayLoad()
+	{
+		PlayAsync(SoundEnum::Load);
+	}
+
+	void PlayMenu(bool bOpen)
+	{
+		PlayAsync(bOpen ? SoundEnum::MenuOpen : SoundEnum::MenuClose);
+	}
 }
 
 void CCore::Load()
@@ -187,7 +227,7 @@ void CCore::Load()
 	F::Materials.LoadMaterials();
 	H::Fonts.Reload();
 	F::Configs.LoadConfig(F::Configs.m_sCurrentConfig, false);
-	PlayLoadSoundAsync();
+	SvarogAudio::PlayLoad();
 
 	SDK::Output("SvarogOrigin", "Loaded", INFO_COLOR, OUTPUT_CONSOLE | OUTPUT_TOAST | OUTPUT_MENU | OUTPUT_DEBUG, ICON_MD_INFO);
 }
@@ -217,8 +257,7 @@ void CCore::Unload()
 	U::BytePatches.Unload();
 	H::Events.Unload();
 
-	if (F::Menu.m_bIsOpen)
-		I::MatSystemSurface->SetCursorAlwaysVisible(false);
+	F::Menu.SetOpen(false, false);
 	H::ConVars.FindVar("cl_wpn_sway_interp")->SetValue(0.f);
 	H::ConVars.FindVar("cl_wpn_sway_scale")->SetValue(0.f);
 	F::Visuals.RestoreWorldModulation();

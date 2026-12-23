@@ -3,6 +3,7 @@
 #include <cmath>
 
 #include "Components.h"
+#include "../../../Core/Core.h"
 #include "../Notifications/Notifications.h"
 #include "../../Configs/Configs.h"
 #include "../../Binds/Binds.h"
@@ -22,126 +23,179 @@ void CMenu::DrawMenu()
 
 	if (static bool bSetPosition = false; !bSetPosition)
 	{
-		SetNextWindowPos((GetIO().DisplaySize - ImVec2(H::Draw.Scale(750), H::Draw.Scale(500))) / 2, ImGuiCond_FirstUseEver);
-		SetNextWindowSize({ H::Draw.Scale(750), H::Draw.Scale(500) }, ImGuiCond_FirstUseEver);
+		SetNextWindowPos((GetIO().DisplaySize - ImVec2(H::Draw.Scale(900), H::Draw.Scale(560))) / 2, ImGuiCond_FirstUseEver);
+		SetNextWindowSize({ H::Draw.Scale(900), H::Draw.Scale(560) }, ImGuiCond_FirstUseEver);
 		bSetPosition = true;
 	}
 
-	PushStyleVar(ImGuiStyleVar_WindowMinSize, { H::Draw.Scale(750), H::Draw.Scale(500) });
+	PushStyleVar(ImGuiStyleVar_WindowMinSize, { H::Draw.Scale(780), H::Draw.Scale(500) });
 	if (Begin("Main", nullptr, ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoBackground))
 	{
 		ImVec2 vWindowSize = GetWindowSize();
 		ImVec2 vDrawPos = GetDrawPos();
 		auto pDrawList = GetWindowDrawList();
-		float flSize = H::Draw.Scale(156);
-		float flInset = H::Draw.Scale();
-		float flOffset = 0.f;
+		const float flHeader = H::Draw.Scale(64);
+		const float flSubBar = H::Draw.Scale(44);
+		const float flBorder = H::Draw.Scale(0.5f) - 0.5f;
+
+		static int iTab = 0, iAimbotTab = 0, iVisualsTab = 0, iLogsTab = 0, iSettingsTab = 0;
+		static std::string sSearch = "";
+		bool bSearch = !sSearch.empty();
 
 		Bind_t tBind;
 		if (!F::Binds.GetBind(CurrentBind, &tBind))
 			CurrentBind = DEFAULT_BIND;
 
-		if (CurrentBind != DEFAULT_BIND) // bind
+		/* base window */
+		pDrawList->AddRectFilled(vDrawPos, vDrawPos + vWindowSize, F::Render.Background0, H::Draw.Scale(12));
+
+		/* header */
+		pDrawList->AddRectFilled(vDrawPos, vDrawPos + ImVec2(vWindowSize.x, flHeader), F::Render.Background1, H::Draw.Scale(12), ImDrawFlags_RoundCornersTop);
+		pDrawList->AddRectFilled(vDrawPos + ImVec2(0, flHeader - H::Draw.Scale(1)), vDrawPos + ImVec2(vWindowSize.x, flHeader), F::Render.Background2);
+
+		/* brand */
+		bool bBrand = !Vars::Menu::CheatTitle.Value.empty();
+		if (bBrand)
 		{
-			flOffset = H::Draw.Scale(60);
-			pDrawList->AddRectFilled(vDrawPos, vDrawPos + ImVec2(flSize - flInset, flOffset - flInset), F::Render.Background0, H::Draw.Scale(3), ImDrawFlags_RoundCornersTopLeft);
-			pDrawList->AddRectFilled(vDrawPos + ImVec2(0, flOffset - flInset), vDrawPos + ImVec2(flSize - flInset, flOffset), F::Render.Background2);
-			pDrawList->AddRectFilled(vDrawPos + ImVec2(0, flOffset), vDrawPos + ImVec2(flSize - flInset, vWindowSize.y), F::Render.Background0, H::Draw.Scale(3), ImDrawFlags_RoundCornersBottomLeft);
+			ImVec2 vEmblemMin = vDrawPos + ImVec2(H::Draw.Scale(18), H::Draw.Scale(15));
+			ImVec2 vEmblemMax = vEmblemMin + ImVec2(H::Draw.Scale(34), H::Draw.Scale(34));
+			ImColor tEmblemFill = F::Render.Accent;
+			tEmblemFill.Value.w *= 0.14f;
+			ImColor tEmblemBorder = F::Render.Accent;
+			tEmblemBorder.Value.w *= 0.55f;
+			pDrawList->AddRectFilled(vEmblemMin, vEmblemMax, tEmblemFill, H::Draw.Scale(10));
+			pDrawList->AddRect(vEmblemMin + ImVec2(flBorder, flBorder), vEmblemMax - ImVec2(flBorder, flBorder), tEmblemBorder, H::Draw.Scale(10), 0, H::Draw.Scale());
 
-			SetCursorPos({ H::Draw.Scale(12), H::Draw.Scale(11) });
-			FText("Editing bind", {}, 0, F::Render.FontRegular);
-			SetCursorPos({ H::Draw.Scale(12), H::Draw.Scale(35) });
-			PushStyleColor(ImGuiCol_Text, F::Render.Accent.Value);
-			FText(TruncateText(tBind.m_sName, flSize - H::Draw.Scale(28)).c_str(), {}, 0, F::Render.FontRegular);
-			PopStyleColor();
-
-			SetCursorPos({ flSize - H::Draw.Scale(31), H::Draw.Scale(6) });
-			if (IconButton(ICON_MD_CANCEL))
-				CurrentBind = DEFAULT_BIND;
-		}
-		else if (!Vars::Menu::CheatTitle.Value.empty()) // title
-		{
-			flOffset = H::Draw.Scale(44);
-			pDrawList->AddRectFilled(vDrawPos, vDrawPos + ImVec2(flSize - flInset, flOffset - flInset), F::Render.Background0, H::Draw.Scale(6), ImDrawFlags_RoundCornersTopLeft);
-			pDrawList->AddRectFilled(vDrawPos + ImVec2(0, flOffset - flInset), vDrawPos + ImVec2(flSize - flInset, flOffset), F::Render.Background2);
-			pDrawList->AddRectFilled(vDrawPos + ImVec2(0, flOffset), vDrawPos + ImVec2(flSize - flInset, vWindowSize.y), F::Render.Background0, H::Draw.Scale(6), ImDrawFlags_RoundCornersBottomLeft);
-			pDrawList->AddRectFilled(vDrawPos, vDrawPos + ImVec2(flSize - flInset, H::Draw.Scale(2)), F::Render.Accent, H::Draw.Scale(2), ImDrawFlags_RoundCornersTopLeft);
-
-			ImVec2 vSunCenter = vDrawPos + ImVec2(H::Draw.Scale(21), H::Draw.Scale(22));
-			float flSunRadius = H::Draw.Scale(4.5f);
-			ImColor tGlow = F::Render.Accent;
-			tGlow.Value.w = 0.18f;
-			pDrawList->AddCircleFilled(vSunCenter, flSunRadius * 2.1f, tGlow, 20);
+			ImVec2 vSunCenter = vEmblemMin + ImVec2(H::Draw.Scale(17), H::Draw.Scale(17));
+			float flSunRadius = H::Draw.Scale(3.6f);
 			for (int i = 0; i < 8; i++)
 			{
 				float flAngle = i * (3.14159265358979323846f / 4.f);
 				ImVec2 vDir = { cosf(flAngle), sinf(flAngle) };
-				pDrawList->AddLine(vSunCenter + vDir * (flSunRadius * 1.5f), vSunCenter + vDir * (flSunRadius * 2.2f), F::Render.Accent, H::Draw.Scale(1.5f));
+				pDrawList->AddLine(vSunCenter + vDir * (flSunRadius * 1.55f), vSunCenter + vDir * (flSunRadius * 2.35f), F::Render.Accent, H::Draw.Scale(1.5f));
 			}
 			pDrawList->AddCircleFilled(vSunCenter, flSunRadius, F::Render.Accent, 20);
-			pDrawList->AddCircleFilled(vSunCenter, flSunRadius * 0.45f, F::Render.Background0, 12);
 
-			SetCursorPos({ H::Draw.Scale(38), H::Draw.Scale(15) });
+			SetCursorPos({ H::Draw.Scale(62), H::Draw.Scale(13) });
 			PushStyleColor(ImGuiCol_Text, F::Render.Active.Value);
-			FText(TruncateText(Vars::Menu::CheatTitle.Value, flSize - H::Draw.Scale(50), F::Render.FontBold).c_str(), {}, 0, F::Render.FontBold);
+			FText(TruncateText(Vars::Menu::CheatTitle.Value, int(H::Draw.Scale(122)), F::Render.FontBold).c_str(), {}, 0, F::Render.FontBold);
+			PopStyleColor();
+
+			SetCursorPos({ H::Draw.Scale(63), H::Draw.Scale(36) });
+			PushStyleColor(ImGuiCol_Text, ImVec4(F::Render.Accent.Value.x, F::Render.Accent.Value.y, F::Render.Accent.Value.z, 0.75f));
+			FText("SVAORG.CC", {}, 0, F::Render.FontSmall);
 			PopStyleColor();
 		}
-		else
-			pDrawList->AddRectFilled(vDrawPos, vDrawPos + ImVec2(flSize - flInset, vWindowSize.y), F::Render.Background0, H::Draw.Scale(3), ImDrawFlags_RoundCornersLeft);
 
-		pDrawList->PushClipRect({ 0, 0 }, { GetIO().DisplaySize.x, GetIO().DisplaySize.y }, false);
-		RenderTwoToneBackground(flSize, {}, F::Render.Background1, F::Render.Background2, 0.f, false);
-		pDrawList->PopClipRect();
+		/* top navigation */
+		static const std::vector<const char*> vTabNames = { "AIMBOT", "HVH", "VISUALS", "MISC", "LOGS", "SETTINGS" };
+		static const std::vector<const char*> vTabIcons = { ICON_MD_PERSON, ICON_MD_BOLT, ICON_MD_VISIBILITY, ICON_MD_ARTICLE, ICON_MD_IMPORT_CONTACTS, ICON_MD_SETTINGS };
+		float flNavH = H::Draw.Scale(34);
+		FTopNav(vTabNames, vTabIcons, &iTab, { bBrand ? H::Draw.Scale(198) : H::Draw.Scale(18), (flHeader - flNavH) * 0.5f }, flNavH);
+		iTab = std::clamp(iTab, 0, int(vTabNames.size()) - 1);
 
-		static int iTab = 0, iAimbotTab = 0, iVisualsTab = 0, iLogsTab = 0, iSettingsTab = 0;
-		const float flHeader = H::Draw.Scale(42);
-		pDrawList->AddRectFilled(vDrawPos + ImVec2(flSize, 0), vDrawPos + ImVec2(vWindowSize.x, flHeader), F::Render.Background0, H::Draw.Scale(6), ImDrawFlags_RoundCornersTopRight);
-		pDrawList->AddRectFilled(vDrawPos + ImVec2(flSize, flHeader - H::Draw.Scale(1)), vDrawPos + ImVec2(vWindowSize.x, flHeader), F::Render.Background2);
-		pDrawList->AddRectFilled(vDrawPos + ImVec2(flSize + H::Draw.Scale(14), H::Draw.Scale(13)), vDrawPos + ImVec2(flSize + H::Draw.Scale(17), flHeader - H::Draw.Scale(13)), F::Render.Accent, H::Draw.Scale(2));
-		static const char* sTabNames[] = { "AIMBOT", "HVH", "VISUALS", "MISC", "LOGS", "SETTINGS" };
-		SetCursorPos({ flSize + H::Draw.Scale(26), H::Draw.Scale(13) });
-		PushStyleColor(ImGuiCol_Text, F::Render.Active.Value);
-		PushFont(F::Render.FontBold);
-		TextUnformatted(sTabNames[std::clamp(iTab, 0, 5)]);
-		PopFont();
-		PopStyleColor();
+		/* sub bar */
+		static const std::vector<std::vector<const char*>> vSubTabs = {
+			{ "GENERAL", "DRAW" },
+			{},
+			{ "ESP", "MISC", "MENU" },
+			{},
+			{ "PLAYERLIST", "SETTINGS", "OUTPUT" },
+			{ "CONFIG", "BINDS", "MATERIALS", "MISC" }
+		};
+		static const char* sTabHints[] = {
+			"TARGETING & ASSISTANCE",
+			"ANTI-AIM & RESOLVER",
+			"ESP, CHAMS & OVERLAYS",
+			"MOVEMENT & UTILITY",
+			"PLAYERS & ACTIVITY",
+			"CONFIG, BINDS & STYLE"
+		};
+		int* pSubVars[] = { &iAimbotTab, nullptr, &iVisualsTab, nullptr, &iLogsTab, &iSettingsTab };
 
-		PushFont(F::Render.FontBold);
-		FTabs(
-			{
-				{ "AIMBOT", "GENERAL", "DRAW" },
-				{ "HVH" },
-				{ "VISUALS", "ESP", "MISC##", "MENU" },
-				{ "MISC" },
-				{ "LOGS", "PLAYERLIST", "SETTINGS##", "OUTPUT" },
-				{ "SETTINGS", "CONFIG", "BINDS", "MATERIALS", "MISC##" }
-			},
-			{ &iTab, &iAimbotTab, nullptr, &iVisualsTab, nullptr, &iLogsTab, &iSettingsTab },
-			{ flSize - H::Draw.Scale(16), H::Draw.Scale(36) },
-			{ H::Draw.Scale(8), H::Draw.Scale(8) + flOffset },
-			FTabsEnum::Vertical | FTabsEnum::HorizontalIcons | FTabsEnum::AlignLeft | FTabsEnum::BarLeft,
-			{ { ICON_MD_PERSON }, { ICON_MD_BOLT }, { ICON_MD_VISIBILITY }, { ICON_MD_ARTICLE }, { ICON_MD_IMPORT_CONTACTS }, { ICON_MD_SETTINGS } },
-			{ H::Draw.Scale(10), 0 }, {},
-			{}, { H::Draw.Scale(22), 0 }
-		);
-		PopFont();
-
-		static std::string sSearch = "";
-		SetCursorPos({ H::Draw.Scale(8), vWindowSize.y - H::Draw.Scale(37) });
-		FInputText("Search...", sSearch, H::Draw.Scale(139), ImGuiInputTextFlags_None);
-		bool bSearch = /*IsItemFocused() ||*/ !sSearch.empty();
-		if (!bSearch || FCalcTextSize(sSearch.c_str()).x < 102.f)
+		if (CurrentBind != DEFAULT_BIND)
 		{
-			SetCursorPos({ H::Draw.Scale(125), vWindowSize.y - H::Draw.Scale(31) });
-			IconImage(ICON_MD_SEARCH);
-		}
-		if (bSearch && IsMouseReleased(ImGuiMouseButton_Left) && IsMouseWithin(vDrawPos.x, vDrawPos.y, H::Draw.Scale(156), vWindowSize.y - H::Draw.Scale(45)))
-			sSearch = "";
+			ImVec2 vStripMin = vDrawPos + ImVec2(H::Draw.Scale(18), flHeader + H::Draw.Scale(6));
+			ImVec2 vStripMax = vDrawPos + ImVec2(vWindowSize.x - H::Draw.Scale(18), flHeader + flSubBar - H::Draw.Scale(6));
+			ImColor tStripBorder = F::Render.Accent;
+			tStripBorder.Value.w *= 0.5f;
+			pDrawList->AddRectFilled(vStripMin, vStripMax, F::Render.Background1, H::Draw.Scale(8));
+			pDrawList->AddRect(vStripMin + ImVec2(flBorder, flBorder), vStripMax - ImVec2(flBorder, flBorder), tStripBorder, H::Draw.Scale(8), 0, H::Draw.Scale());
 
-		SetCursorPos({ flSize, flHeader });
+			SetCursorPos({ H::Draw.Scale(30), flHeader + H::Draw.Scale(13) });
+			IconImage(ICON_MD_KEYBOARD, F::Render.Accent);
+
+			const char* sEditLabel = "EDITING BIND";
+			ImVec2 vEditSize = FCalcTextSize(sEditLabel, F::Render.FontSmall);
+			float flEditY = flHeader + (flSubBar - vEditSize.y) * 0.5f;
+			SetCursorPos({ H::Draw.Scale(54), flEditY });
+			PushStyleColor(ImGuiCol_Text, F::Render.Inactive.Value);
+			PushFont(F::Render.FontSmall);
+			TextUnformatted(sEditLabel);
+			PopFont();
+			PopStyleColor();
+
+			float flNameX = H::Draw.Scale(54) + vEditSize.x + H::Draw.Scale(10);
+			std::string sBindName = TruncateText(tBind.m_sName, int(vWindowSize.x - flNameX - H::Draw.Scale(72)), F::Render.FontSmall);
+			SetCursorPos({ flNameX, flEditY });
+			PushStyleColor(ImGuiCol_Text, F::Render.Accent.Value);
+			PushFont(F::Render.FontSmall);
+			TextUnformatted(sBindName.c_str());
+			PopFont();
+			PopStyleColor();
+
+			SetCursorPos({ vWindowSize.x - H::Draw.Scale(46), flHeader + H::Draw.Scale(10) });
+			if (IconButton(ICON_MD_CANCEL))
+				CurrentBind = DEFAULT_BIND;
+		}
+		else
+		{
+			if (pSubVars[iTab] && !vSubTabs[iTab].empty())
+				FPillTabs(vSubTabs[iTab], pSubVars[iTab], { H::Draw.Scale(18), flHeader + (flSubBar - H::Draw.Scale(28)) * 0.5f }, H::Draw.Scale(28));
+			else
+			{
+				ImVec2 vHintSize = FCalcTextSize(sTabHints[iTab], F::Render.FontSmall);
+				float flHintY = flHeader + (flSubBar - vHintSize.y) * 0.5f;
+				float flHintCenter = flHeader + flSubBar * 0.5f;
+				pDrawList->AddCircleFilled(vDrawPos + ImVec2(H::Draw.Scale(24), flHintCenter), H::Draw.Scale(3), F::Render.Accent);
+				SetCursorPos({ H::Draw.Scale(34), flHintY });
+				PushStyleColor(ImGuiCol_Text, F::Render.Inactive.Value);
+				PushFont(F::Render.FontSmall);
+				TextUnformatted(sTabHints[iTab]);
+				PopFont();
+				PopStyleColor();
+			}
+
+			/* search */
+			float flSearchW = H::Draw.Scale(168);
+			float flSearchH = H::Draw.Scale(30);
+			float flSearchX = vWindowSize.x - H::Draw.Scale(18) - flSearchW;
+			float flSearchY = flHeader + (flSubBar - flSearchH) * 0.5f;
+			SetCursorPos({ flSearchX, flSearchY });
+			FInputText("Search...", sSearch, flSearchW, ImGuiInputTextFlags_None);
+			bSearch = !sSearch.empty();
+
+			PushStyleColor(ImGuiCol_Text, F::Render.Inactive.Value);
+			SetCursorPos({ flSearchX + flSearchW - H::Draw.Scale(24), flSearchY + (flSearchH - H::Draw.Scale(16)) * 0.5f });
+			IconImage(ICON_MD_SEARCH);
+			PopStyleColor();
+		}
+
+		/* sub bar divider */
+		{
+			ImColor tLine = F::Render.Background2;
+			tLine.Value.w *= 0.55f;
+			pDrawList->AddRectFilled(vDrawPos + ImVec2(H::Draw.Scale(14), flHeader + flSubBar - H::Draw.Scale(1)), vDrawPos + ImVec2(vWindowSize.x - H::Draw.Scale(14), flHeader + flSubBar), tLine);
+		}
+
+		/* outer border */
+		pDrawList->AddRect(vDrawPos + ImVec2(flBorder, flBorder), vDrawPos + vWindowSize - ImVec2(flBorder, flBorder), F::Render.Background2, H::Draw.Scale(12), 0, H::Draw.Scale());
+
+		/* content */
+		SetCursorPos({ 0, flHeader + flSubBar });
 		PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0);
-		PushStyleVar(ImGuiStyleVar_WindowPadding, { H::Draw.Scale(8), H::Draw.Scale(8) });
-		if (BeginChild("Page", { vWindowSize.x - flSize, vWindowSize.y - flHeader }, ImGuiChildFlags_AlwaysUseWindowPadding))
+		PushStyleVar(ImGuiStyleVar_WindowPadding, { H::Draw.Scale(12), H::Draw.Scale(10) });
+		if (BeginChild("Page", { vWindowSize.x, vWindowSize.y - flHeader - flSubBar }, ImGuiChildFlags_AlwaysUseWindowPadding))
 		{
 			if (!bSearch)
 			{
@@ -4175,7 +4229,7 @@ void CMenu::Render()
 		U::KeyHandler.StoreKey(Vars::Menu::SecondaryKey.Value);
 	}
 	if (U::KeyHandler.Pressed(Vars::Menu::PrimaryKey.Value) || U::KeyHandler.Pressed(Vars::Menu::SecondaryKey.Value))
-		I::MatSystemSurface->SetCursorAlwaysVisible(m_bIsOpen = !m_bIsOpen);
+		ToggleOpen();
 
 	PushFont(F::Render.FontRegular);
 	if (m_bIsOpen)
@@ -4215,6 +4269,22 @@ void CMenu::Render()
 	DrawBinds();
 	F::Notifications.Draw();
 	PopFont();
+}
+
+void CMenu::SetOpen(bool bOpen, bool bSound)
+{
+	if (m_bIsOpen == bOpen)
+		return;
+
+	m_bIsOpen = bOpen;
+	I::MatSystemSurface->SetCursorAlwaysVisible(bOpen);
+	if (bSound)
+		SvarogAudio::PlayMenu(bOpen);
+}
+
+void CMenu::ToggleOpen(bool bSound)
+{
+	SetOpen(!m_bIsOpen, bSound);
 }
 
 void CMenu::AddOutput(const char* sFunction, const char* sLog, Color_t tColor)

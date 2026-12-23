@@ -4,6 +4,12 @@
 #include <sstream>
 #include <fstream>
 
+namespace SvarogAudio
+{
+	void PlayLoad();
+	void PlayMenu(bool bOpen);
+}
+
 class CCore
 {
 private:

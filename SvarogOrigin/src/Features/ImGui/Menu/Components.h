@@ -239,10 +239,10 @@ namespace ImGui
 		ImVec2 vDrawPos = GetDrawPos();
 		ImDrawList* pDrawList = GetWindowDrawList();
 
-		pDrawList->AddRectFilled(vDrawPos + ImVec2(flInset, flInset), vDrawPos + vSize - ImVec2(flInset, flInset), uBackground, H::Draw.Scale(3));
+		pDrawList->AddRectFilled(vDrawPos + ImVec2(flInset, flInset), vDrawPos + vSize - ImVec2(flInset, flInset), uBackground, H::Draw.Scale(8));
 		
 		flInset += H::Draw.Scale(0.5f) - 0.5f - H::Draw.Scale();
-		pDrawList->AddRect(vDrawPos + ImVec2(flInset, flInset), vDrawPos + vSize - ImVec2(flInset, flInset), uBorder, H::Draw.Scale(4), ImDrawFlags_None, H::Draw.Scale());
+		pDrawList->AddRect(vDrawPos + ImVec2(flInset, flInset), vDrawPos + vSize - ImVec2(flInset, flInset), uBorder, H::Draw.Scale(9), ImDrawFlags_None, H::Draw.Scale());
 	}
 	inline void RenderTwoToneBackground(float flSize, ImU32 uTitle, ImU32 uBackground, bool bHorizontal = false)
 	{
@@ -545,7 +545,7 @@ namespace ImGui
 		bool bReturn = InputText(std::format("##{}", sLabel).c_str(), &sText, iFlags | ImGuiInputTextFlags_NoKeyboardNavigate, fCallback);
 		ImVec2 vSize = GetItemRectSize();
 		float flInset = H::Draw.Scale(0.5f) - 0.5f;
-		GetWindowDrawList()->AddRect(vDrawPos + ImVec2(flInset, flInset), vDrawPos + ImVec2(vSize.x - flInset, vSize.y - flInset), F::Render.Background2, H::Draw.Scale(4), ImDrawFlags_None, H::Draw.Scale());
+		GetWindowDrawList()->AddRect(vDrawPos + ImVec2(flInset, flInset), vDrawPos + ImVec2(vSize.x - flInset, vSize.y - flInset), F::Render.Background2, H::Draw.Scale(8), ImDrawFlags_None, H::Draw.Scale());
 
 		if (sText.empty())
 			GetWindowDrawList()->AddText(vDrawPos + GetStyle().FramePadding, F::Render.Inactive, sLabel);
@@ -731,19 +731,31 @@ namespace ImGui
 		bool bReturn = BeginChild(sLabel, { GetColumnWidth(), flMinHeight }, ImGuiChildFlags_AlwaysUseWindowPadding, ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse);
 		if (bReturn)
 		{
-			if (sLabel[0] != '#')
-				RenderTwoToneBackground(H::Draw.Scale(28), F::Render.Background0, F::Render.Background0p5, F::Render.Background2);
-			else
-				RenderBackground(F::Render.Background0p5, F::Render.Background2);
+			ImDrawList* pDrawList = GetWindowDrawList();
+			ImVec2 vDrawPos = GetDrawPos();
+			ImVec2 vSize = GetWindowSize();
+			float flRound = H::Draw.Scale(10);
+
+			pDrawList->AddRectFilled(vDrawPos, vDrawPos + vSize, F::Render.Background1, flRound);
+			pDrawList->AddRect(vDrawPos + ImVec2(1, 1), vDrawPos + vSize - ImVec2(1, 1), F::Render.Background2, flRound, 0, H::Draw.Scale(1));
 		}
 
 		PushStyleVar(ImGuiStyleVar_ItemSpacing, { H::Draw.Scale(8), 0 });
 		if (sLabel[0] != '#')
 		{
 			ImVec2 vOriginalPos = GetCursorPos();
+			ImDrawList* pDrawList = GetWindowDrawList();
+			ImVec2 vDrawPos = GetDrawPos();
+
+			pDrawList->AddRectFilled(
+				vDrawPos + vOriginalPos + ImVec2(-H::Draw.Scale(1), H::Draw.Scale(3)),
+				vDrawPos + vOriginalPos + ImVec2(H::Draw.Scale(2), H::Draw.Scale(16)),
+				F::Render.Accent, H::Draw.Scale(1.5f)
+			);
+			SetCursorPos(vOriginalPos + ImVec2(H::Draw.Scale(8), 0));
 
 			PushFont(F::Render.FontBold);
-			TextColored(F::Render.Accent, StripDoubleHash(sLabel).c_str());
+			TextColored(F::Render.Active, StripDoubleHash(sLabel).c_str());
 			PopFont();
 
 			SetCursorPos(vOriginalPos); DebugDummy({ 0, H::Draw.Scale(19 + flPaddingMod) });
@@ -1069,6 +1081,147 @@ namespace ImGui
 		return FTabs(vNewEntries, { pVar }, vSize, vPos, iFlags, vNewIcons, vAllTextOffset, vAllBarOffset, vSubTextOffset, vSubBarOffset, flBarSizeMod, flBarThickness);
 	}
 
+	// Horizontal pill navigation with icons, used for the main menu top bar
+	inline bool FTopNav(const std::vector<const char*>& vLabels, const std::vector<const char*>& vIcons, int* pVar, const ImVec2& vPos, float flHeight = H::Draw.Scale(34))
+	{
+		ImDrawList* pDrawList = GetWindowDrawList();
+		ImVec2 vDrawPos = GetDrawPos();
+		bool bChanged = false;
+		float flPadX = H::Draw.Scale(11);
+		float flIconW = H::Draw.Scale(16);
+		float flIconGap = H::Draw.Scale(5);
+		float flGap = H::Draw.Scale(4);
+		float flX = vPos.x;
+
+		ImColor tDark = F::Render.Background0;
+		tDark.Value.w = 1.f;
+
+		for (size_t i = 0; i < vLabels.size(); i++)
+		{
+			const char* sLabel = vLabels[i];
+			const char* sIcon = i < vIcons.size() ? vIcons[i] : nullptr;
+			ImVec2 vTextSize = FCalcTextSize(sLabel, F::Render.FontBold);
+			float flTabW = flPadX * 2 + vTextSize.x + (sIcon ? flIconW + flIconGap : 0.f);
+			ImVec2 vTabPos = { flX, vPos.y };
+			ImVec2 vMin = vDrawPos + vTabPos;
+			ImVec2 vMax = vMin + ImVec2(flTabW, flHeight);
+			bool bSelected = pVar && *pVar == int(i);
+
+			SetCursorPos(vTabPos);
+			bool bClicked = InvisibleButton(std::format("##TopNav{}", i).c_str(), { flTabW, flHeight });
+			bool bHovered = IsItemHovered();
+			if (!Disabled && bHovered)
+				SetMouseCursor(ImGuiMouseCursor_Hand);
+			if (bClicked && !bSelected && pVar)
+			{
+				*pVar = int(i);
+				bSelected = true;
+				bChanged = true;
+				if (vStoredLabels.empty())
+					mLastHeights.clear();
+			}
+
+			if (bSelected)
+			{
+				ImColor tGlow = F::Render.Accent;
+				tGlow.Value.w *= 0.18f * GetStyle().Alpha;
+				pDrawList->AddRectFilled(vMin - ImVec2(H::Draw.Scale(2), H::Draw.Scale(2)), vMax + ImVec2(H::Draw.Scale(2), H::Draw.Scale(2)), tGlow, (flHeight + H::Draw.Scale(4)) * 0.5f);
+				pDrawList->AddRectFilled(vMin, vMax, F::Render.Accent, flHeight * 0.5f);
+				PushStyleColor(ImGuiCol_Text, tDark.Value);
+			}
+			else if (bHovered)
+			{
+				pDrawList->AddRectFilled(vMin, vMax, F::Render.Background1p5, flHeight * 0.5f);
+				PushStyleColor(ImGuiCol_Text, F::Render.Active.Value);
+			}
+			else
+				PushStyleColor(ImGuiCol_Text, F::Render.Inactive.Value);
+
+			if (sIcon)
+			{
+				ImVec2 vIconSize = IconSize(sIcon);
+				PushFont(F::Render.IconFont);
+				SetCursorPos({ vTabPos.x + flPadX + (flIconW - vIconSize.x) * 0.5f, vTabPos.y + (flHeight - vIconSize.y) * 0.5f });
+				TextUnformatted(sIcon);
+				PopFont();
+			}
+
+			PushFont(F::Render.FontBold);
+			SetCursorPos({ vTabPos.x + flPadX + (sIcon ? flIconW + flIconGap : 0.f), vTabPos.y + (flHeight - vTextSize.y) * 0.5f });
+			TextUnformatted(sLabel);
+			PopFont();
+			PopStyleColor();
+
+			flX += flTabW + flGap;
+		}
+
+		return bChanged;
+	}
+
+	// Smaller soft pill tabs, used for sub navigation
+	inline bool FPillTabs(const std::vector<const char*>& vLabels, int* pVar, const ImVec2& vPos, float flHeight = H::Draw.Scale(28))
+	{
+		ImDrawList* pDrawList = GetWindowDrawList();
+		ImVec2 vDrawPos = GetDrawPos();
+		bool bChanged = false;
+		float flPadX = H::Draw.Scale(12);
+		float flGap = H::Draw.Scale(4);
+		float flX = vPos.x;
+
+		for (size_t i = 0; i < vLabels.size(); i++)
+		{
+			const char* sLabel = vLabels[i];
+			ImVec2 vTextSize = FCalcTextSize(sLabel, F::Render.FontBold);
+			float flTabW = flPadX * 2 + vTextSize.x;
+			ImVec2 vTabPos = { flX, vPos.y };
+			ImVec2 vMin = vDrawPos + vTabPos;
+			ImVec2 vMax = vMin + ImVec2(flTabW, flHeight);
+			bool bSelected = pVar && *pVar == int(i);
+
+			SetCursorPos(vTabPos);
+			bool bClicked = InvisibleButton(std::format("##PillTab{}", i).c_str(), { flTabW, flHeight });
+			bool bHovered = IsItemHovered();
+			if (!Disabled && bHovered)
+				SetMouseCursor(ImGuiMouseCursor_Hand);
+			if (bClicked && !bSelected && pVar)
+			{
+				*pVar = int(i);
+				bSelected = true;
+				bChanged = true;
+				if (vStoredLabels.empty())
+					mLastHeights.clear();
+			}
+
+			if (bSelected)
+			{
+				ImColor tFill = F::Render.Accent;
+				tFill.Value.w *= 0.16f;
+				ImColor tBorder = F::Render.Accent;
+				tBorder.Value.w *= 0.55f;
+				pDrawList->AddRectFilled(vMin, vMax, tFill, flHeight * 0.5f);
+				pDrawList->AddRect(vMin + ImVec2(H::Draw.Scale(0.5f), H::Draw.Scale(0.5f)), vMax - ImVec2(H::Draw.Scale(0.5f), H::Draw.Scale(0.5f)), tBorder, flHeight * 0.5f, 0, H::Draw.Scale());
+				PushStyleColor(ImGuiCol_Text, F::Render.Accent.Value);
+			}
+			else if (bHovered)
+			{
+				pDrawList->AddRectFilled(vMin, vMax, F::Render.Background1p5, flHeight * 0.5f);
+				PushStyleColor(ImGuiCol_Text, F::Render.Active.Value);
+			}
+			else
+				PushStyleColor(ImGuiCol_Text, F::Render.Inactive.Value);
+
+			PushFont(F::Render.FontBold);
+			SetCursorPos({ vTabPos.x + flPadX, vTabPos.y + (flHeight - vTextSize.y) * 0.5f });
+			TextUnformatted(sLabel);
+			PopFont();
+			PopStyleColor();
+
+			flX += flTabW + flGap;
+		}
+
+		return bChanged;
+	}
+
 	inline bool FButton(const char* sLabel, int iFlags = FButtonEnum::None, ImVec2 vSize = { 0, 30 }, int iSizeOffset = 0, ImFont* pFont = nullptr, bool* pHovered = nullptr)
 	{
 		if (pFont)
@@ -1106,30 +1259,48 @@ namespace ImGui
 		ImVec2 vOriginalPos = GetCursorPos();
 		DebugShift({ 0, GetStyle().WindowPadding.y });
 
-		ImColor tColor = !Disabled && !Transparent ? F::Render.Accent : F::Render.Background2;
+		bool bEnabled = !Disabled && !Transparent;
+		ImColor tFill = bEnabled ? F::Render.Accent : F::Render.Background1p5;
+		ImColor tText = bEnabled ? F::Render.Background0 : F::Render.Inactive;
+		if (bEnabled)
+			tText.Value.w = 1.f;
 		ImVec2 vDrawPos = GetCursorPos() + GetDrawPos();
 		bool bClicked = IsMouseDown(ImGuiMouseButton_Left);
-		bool bWithin = !Disabled && (IsWindowHovered() || bClicked) && IsMouseWithin(vDrawPos.x, vDrawPos.y, vSize.x, vSize.y);
+		bool bWithin = bEnabled && (IsWindowHovered() || bClicked) && IsMouseWithin(vDrawPos.x, vDrawPos.y, vSize.x, vSize.y);
+		float flRounding = H::Draw.Scale(8);
 
-		PushStyleColor(ImGuiCol_Text, tColor.Value);
-		bool bReturn = Button(sLabel, vSize);
-		float flInset = H::Draw.Scale(0.5f) - 0.5f;
-		GetWindowDrawList()->AddRect(vDrawPos + ImVec2(flInset, flInset), vDrawPos + vSize - ImVec2(flInset, flInset), tColor, H::Draw.Scale(4), ImDrawFlags_None, H::Draw.Scale());
+		if (bWithin && !bClicked)
+		{
+			ImColor tGlow = F::Render.Accent;
+			tGlow.Value.w *= 0.24f;
+			GetWindowDrawList()->AddRectFilled(vDrawPos - ImVec2(H::Draw.Scale(2), H::Draw.Scale(2)), vDrawPos + vSize + ImVec2(H::Draw.Scale(2), H::Draw.Scale(2)), tGlow, flRounding + H::Draw.Scale(2));
+		}
+
+		GetWindowDrawList()->AddRectFilled(vDrawPos, vDrawPos + vSize, tFill, flRounding);
 		if (bWithin)
 		{
-			if (bClicked)
-				tColor.Value.w /= 10;
-			else
-				tColor.Value.w /= 20;
-			flInset = H::Draw.Scale();
-			GetWindowDrawList()->AddRectFilled(vDrawPos + ImVec2(flInset, flInset), vDrawPos + vSize - ImVec2(flInset, flInset), tColor, H::Draw.Scale(3));
+			ImColor tOverlay = bClicked ? ImColor(0.f, 0.f, 0.f, 0.14f) : ImColor(1.f, 1.f, 1.f, 0.12f);
+			GetWindowDrawList()->AddRectFilled(vDrawPos, vDrawPos + vSize, tOverlay, flRounding);
 		}
+		if (bEnabled)
+		{
+			ImColor tHighlight = F::Render.Active;
+			tHighlight.Value.w = 0.22f;
+			GetWindowDrawList()->AddRectFilled(vDrawPos + ImVec2(flRounding, H::Draw.Scale(1)), vDrawPos + ImVec2(vSize.x - flRounding, H::Draw.Scale(2)), tHighlight);
+		}
+		else
+			GetWindowDrawList()->AddRect(vDrawPos + ImVec2(H::Draw.Scale(0.5f), H::Draw.Scale(0.5f)), vDrawPos + vSize - ImVec2(H::Draw.Scale(0.5f), H::Draw.Scale(0.5f)), F::Render.Background2, flRounding, 0, H::Draw.Scale());
+
+		PushStyleColor(ImGuiCol_Text, tText.Value);
+		bool bReturn = Button(sLabel, vSize);
 		PopStyleColor();
 
 		if (!Disabled && IsItemHovered())
 			SetMouseCursor(ImGuiMouseCursor_Hand);
 		if (pHovered)
 			*pHovered = IsItemHovered();
+		if (Disabled)
+			bReturn = false;
 
 		SetCursorPos(vOriginalPos);
 		AddRowSize(vOriginalPos, vSize + ImVec2(0, GetStyle().WindowPadding.y));
@@ -1156,36 +1327,47 @@ namespace ImGui
 
 		ImVec2 vOriginalPos = GetCursorPos();
 
-		auto vWrapped = WrapText(StripDoubleHash(sLabel), vSize.x - H::Draw.Scale(24));
+		float flSwitchW = H::Draw.Scale(30), flSwitchH = H::Draw.Scale(16);
+		auto vWrapped = WrapText(StripDoubleHash(sLabel), vSize.x - flSwitchW - H::Draw.Scale(14));
 		int iWraps = std::min(int(vWrapped.size()), 2); // prevent too many wraps
 		vSize.y = H::Draw.Scale(6 + 18 * iWraps);
 
 		bool bReturn = Button(std::format("##{}", sLabel).c_str(), vSize);
 		if (pHovered)
 			*pHovered = IsItemHovered();
-
-		ImColor tColor = *pVar ? (iFlags & FToggleEnum::PlainColor ? F::Render.Active : F::Render.Accent) : F::Render.Inactive;
 		if (Disabled)
 			bReturn = false;
-		else if (IsItemHovered() && GetMouseCursor() != ImGuiMouseCursor_Hand)
-		{
+		else if (IsItemHovered())
 			SetMouseCursor(ImGuiMouseCursor_Hand);
-
-			ImColor tTransparent = tColor;
-			tTransparent.Value.w *= (IsMouseDown(ImGuiMouseButton_Left) ? 0.1f : 0.05f) * GetStyle().Alpha;
-			ImDrawList* pDrawList = GetWindowDrawList();
-			ImVec2 vDrawPos = GetDrawPos() + vOriginalPos + ImVec2(H::Draw.Scale(12), H::Draw.Scale(3 + 9 * iWraps));
-			pDrawList->AddCircleFilled(vDrawPos, H::Draw.Scale(12), tTransparent);
-		}
 		if (bReturn)
 			*pVar = !*pVar;
 
-		SetCursorPos(vOriginalPos + ImVec2(H::Draw.Scale(4), H::Draw.Scale(-5 + 9 * iWraps)));
-		IconImage(*pVar ? ICON_MD_CHECK_BOX : ICON_MD_CHECK_BOX_OUTLINE_BLANK, tColor);
+		ImDrawList* pDrawList = GetWindowDrawList();
+		ImVec2 vDrawPos = GetDrawPos() + vOriginalPos;
+		float flAlpha = GetStyle().Alpha;
+
+		ImVec2 vSwitchMin = { vDrawPos.x + vSize.x - flSwitchW - H::Draw.Scale(2), vDrawPos.y + H::Draw.Scale(3) };
+		ImVec2 vSwitchMax = { vSwitchMin.x + flSwitchW, vSwitchMin.y + flSwitchH };
+		float flRadius = flSwitchH * 0.5f;
+		float flKnobRadius = flRadius - H::Draw.Scale(2.5f);
+
+		ImColor tFill = *pVar ? F::Render.Accent : F::Render.Background2;
+		tFill.Value.w *= flAlpha;
+
+		if (!Disabled && IsItemHovered())
+		{
+			ImColor tGlow = *pVar ? F::Render.Accent : F::Render.Inactive;
+			tGlow.Value.w *= (IsMouseDown(ImGuiMouseButton_Left) ? 0.16f : 0.08f) * flAlpha;
+			pDrawList->AddRectFilled(vSwitchMin - ImVec2(H::Draw.Scale(2), H::Draw.Scale(2)), vSwitchMax + ImVec2(H::Draw.Scale(2), H::Draw.Scale(2)), tGlow, flRadius + H::Draw.Scale(2));
+		}
+
+		pDrawList->AddRectFilled(vSwitchMin, vSwitchMax, tFill, flRadius);
+		float flKnobX = *pVar ? vSwitchMax.x - flRadius : vSwitchMin.x + flRadius;
+		pDrawList->AddCircleFilled({ flKnobX, vSwitchMin.y + flRadius }, flKnobRadius, *pVar ? ImColor(0.06f, 0.07f, 0.09f, flAlpha) : F::Render.Active, 20);
 
 		for (size_t i = 0; i < iWraps; i++)
 		{
-			SetCursorPos(vOriginalPos + ImVec2(H::Draw.Scale(24), H::Draw.Scale(5 + 18 * i)));
+			SetCursorPos(vOriginalPos + ImVec2(0, H::Draw.Scale(4 + 18 * i)));
 			TextColored(*pVar ? F::Render.Active : F::Render.Inactive, vWrapped[i].c_str());
 		}
 

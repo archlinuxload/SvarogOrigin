@@ -76,12 +76,11 @@ static std::unordered_map<uint32_t, CommandCallback> s_mCommands = {
 	})
 	AddCommand("menu",
 	{
-		I::MatSystemSurface->SetCursorAlwaysVisible(F::Menu.m_bIsOpen = !F::Menu.m_bIsOpen);
+		F::Menu.ToggleOpen();
 	})
 	AddCommand("unload",
 	{
-		if (F::Menu.m_bIsOpen)
-			I::MatSystemSurface->SetCursorAlwaysVisible(F::Menu.m_bIsOpen = false);
+		F::Menu.SetOpen(false, false);
 		U::Core.m_bUnload = true;
 	})
 	AddCommand("crash",

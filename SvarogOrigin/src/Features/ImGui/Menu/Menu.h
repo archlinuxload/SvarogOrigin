@@ -35,6 +35,8 @@ private:
 
 public:
 	void Render();
+	void SetOpen(bool bOpen, bool bSound = true);
+	void ToggleOpen(bool bSound = true);
 	void AddOutput(const char* sFunction, const char* sLog, Color_t tColor = Vars::Menu::Theme::Accent.Value);
 
 	bool m_bIsOpen = false;

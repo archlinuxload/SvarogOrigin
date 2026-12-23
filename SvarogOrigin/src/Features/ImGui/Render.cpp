@@ -71,6 +71,18 @@ void CRender::LoadColors()
 	colors[ImGuiCol_ResizeGripActive] = {};
 	colors[ImGuiCol_ResizeGripHovered] = {};
 	colors[ImGuiCol_ScrollbarBg] = {};
+	{
+		ImColor tScroll = Accent;
+		tScroll.Value.w = Accent.Value.w * 0.35f;
+		colors[ImGuiCol_ScrollbarGrab] = tScroll;
+		tScroll.Value.w = Accent.Value.w * 0.6f;
+		colors[ImGuiCol_ScrollbarGrabHovered] = tScroll;
+		tScroll.Value.w = Accent.Value.w * 0.9f;
+		colors[ImGuiCol_ScrollbarGrabActive] = tScroll;
+	}
+	colors[ImGuiCol_CheckMark] = Accent;
+	colors[ImGuiCol_Separator] = Background2;
+	colors[ImGuiCol_TextSelectedBg] = { Accent.Value.x, Accent.Value.y, Accent.Value.z, 0.35f };
 	colors[ImGuiCol_Text] = Active;
 	colors[ImGuiCol_WindowBg] = {};
 }
@@ -118,19 +130,19 @@ void CRender::LoadStyle()
 	style.ButtonTextAlign = { 0.5f, 0.5f };
 	style.CellPadding = { H::Draw.Scale(4), 0 };
 	style.ChildBorderSize = 0.f;
-	style.ChildRounding = H::Draw.Scale(6);
-	style.FrameBorderSize = 0.f;
+	style.ChildRounding = H::Draw.Scale(10);
+	style.FrameBorderSize = H::Draw.Scale(1);
 	style.FramePadding = { 0, 0 };
-	style.FrameRounding = H::Draw.Scale(6);
+	style.FrameRounding = H::Draw.Scale(8);
 	style.ItemInnerSpacing = { 0, 0 };
 	style.ItemSpacing = { H::Draw.Scale(8), H::Draw.Scale(8) };
 	style.PopupBorderSize = 0.f;
-	style.PopupRounding = H::Draw.Scale(6);
-	style.ScrollbarSize = 6.f + H::Draw.Scale(3);
-	style.ScrollbarRounding = H::Draw.Scale(3);
+	style.PopupRounding = H::Draw.Scale(8);
+	style.ScrollbarSize = 6.f + H::Draw.Scale(4);
+	style.ScrollbarRounding = H::Draw.Scale(6);
 	style.WindowBorderSize = 0.f;
 	style.WindowPadding = { 0, 0 };
-	style.WindowRounding = H::Draw.Scale(6);
+	style.WindowRounding = H::Draw.Scale(12);
 }
 
 void CRender::Initialize(IDirect3DDevice9* pDevice)
