@@ -290,7 +290,6 @@ void CMenu::MenuAimbot(int iTab)
 					FToggle(Vars::CritHack::ForceCrits, FToggleEnum::Left);
 					FToggle(Vars::CritHack::AvoidRandomCrits, FToggleEnum::Right);
 					FToggle(Vars::CritHack::AlwaysMeleeCrit, FToggleEnum::Left);
-					FToggle(Vars::CritHack::CritEffects, FToggleEnum::Right);
 				} EndSection();
 				if (Vars::Debug::Options.Value)
 				{
@@ -1248,9 +1247,6 @@ void CMenu::MenuVisuals(int iTab)
 					FSDropdown(Vars::Visuals::Effects::MedigunBeam, FDropdownEnum::Left);
 					FSDropdown(Vars::Visuals::Effects::MedigunCharge, FDropdownEnum::Right);
 					FSDropdown(Vars::Visuals::Effects::ProjectileTrail, FDropdownEnum::Left);
-					FDropdown(Vars::Visuals::Effects::SpellFootsteps, FDropdownEnum::Right, -10);
-					FColorPicker(Vars::Colors::SpellFootstep, FColorPickerEnum::SameLine | FColorPickerEnum::NoTooltip, {}, { H::Draw.Scale(10), H::Draw.Scale(40) });
-					FDropdown(Vars::Visuals::Effects::RagdollEffects);
 					FToggle(Vars::Visuals::Effects::DrawIconsThroughWalls);
 					FToggle(Vars::Visuals::Effects::DrawDamageNumbersThroughWalls);
 				} EndSection();
@@ -1514,9 +1510,8 @@ void CMenu::MenuMisc(int iTab)
 				if (Section("Sound"))
 				{
 					FDropdown(Vars::Misc::Sound::Block);
-					FToggle(Vars::Misc::Sound::HitsoundAlways, FToggleEnum::Left);
-					FToggle(Vars::Misc::Sound::RemoveDSP, FToggleEnum::Right);
-					FToggle(Vars::Misc::Sound::GiantWeaponSounds);
+					FToggle(Vars::Misc::Sound::RemoveDSP, FToggleEnum::Left);
+					FToggle(Vars::Misc::Sound::GiantWeaponSounds, FToggleEnum::Right);
 				} EndSection();
 			}
 			EndTable();
@@ -4274,7 +4269,6 @@ void CMenu::Render()
 		AddDraggable("Spectators", Vars::Menu::SpectatorsDisplay, FGet(Vars::Menu::Indicators) & Vars::Menu::IndicatorsEnum::Spectators);
 		AddDraggable("Ping", Vars::Menu::PingDisplay, FGet(Vars::Menu::Indicators) & Vars::Menu::IndicatorsEnum::Ping);
 		AddDraggable("Conditions", Vars::Menu::ConditionsDisplay, FGet(Vars::Menu::Indicators) & Vars::Menu::IndicatorsEnum::Conditions);
-		AddDraggable("Seed prediction", Vars::Menu::SeedPredictionDisplay, FGet(Vars::Menu::Indicators) & Vars::Menu::IndicatorsEnum::SeedPrediction);
 		AddResizableDraggable("Camera", Vars::Visuals::Simulation::ProjectileWindow, FGet(Vars::Visuals::Simulation::ProjectileCamera), OptionalConstraints);
 
 		F::Render.Cursor = GetMouseCursor();

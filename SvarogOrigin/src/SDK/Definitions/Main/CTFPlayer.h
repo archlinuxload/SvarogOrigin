@@ -236,23 +236,15 @@ public:
 	NETVAR(m_vecForce, Vec3, "CTFRagdoll", "m_vecForce");
 	NETVAR(m_vecRagdollVelocity, Vec3, "CTFRagdoll", "m_vecRagdollVelocity");
 	NETVAR(m_nForceBone, int, "CTFRagdoll", "m_nForceBone");
-	NETVAR(m_bGib, bool, "CTFRagdoll", "m_bGib");
-	NETVAR(m_bBurning, bool, "CTFRagdoll", "m_bBurning");
-	NETVAR(m_bElectrocuted, bool, "CTFRagdoll", "m_bElectrocuted");
 	NETVAR(m_bFeignDeath, bool, "CTFRagdoll", "m_bFeignDeath");
 	NETVAR(m_bWasDisguised, bool, "CTFRagdoll", "m_bWasDisguised");
 	NETVAR(m_bOnGround, bool, "CTFRagdoll", "m_bOnGround");
 	NETVAR(m_bCloaked, bool, "CTFRagdoll", "m_bCloaked");
-	NETVAR(m_bBecomeAsh, bool, "CTFRagdoll", "m_bBecomeAsh");
 	NETVAR(m_iDamageCustom, int, "CTFRagdoll", "m_iDamageCustom");
 	NETVAR(m_iTeam, int, "CTFRagdoll", "m_iTeam");
 	NETVAR(m_iClass, int, "CTFRagdoll", "m_iClass");
-	NETVAR(m_bGoldRagdoll, bool, "CTFRagdoll", "m_bGoldRagdoll");
-	NETVAR(m_bIceRagdoll, bool, "CTFRagdoll", "m_bIceRagdoll");
 	NETVAR(m_bCritOnHardHit, bool, "CTFRagdoll", "m_bCritOnHardHit");
 	NETVAR(m_flHeadScale, float, "CTFRagdoll", "m_flHeadScale");
 	NETVAR(m_flTorsoScale, float, "CTFRagdoll", "m_flTorsoScale");
 	NETVAR(m_flHandScale, float, "CTFRagdoll", "m_flHandScale");
-
-	NETVAR_OFF(m_bDissolving, bool, "CTFRagdoll", "m_bFeignDeath", -1);
 };

@@ -54,21 +54,6 @@ float CNoSpreadHitscan::CalcMantissaStep(float flV)
 	return powf(2, ceilf(logf(flMantissaStep) / logf(2)));
 }
 
-std::string CNoSpreadHitscan::GetFormat(int iServerTime)
-{
-	int iDays = iServerTime / 86400;
-	int iHours = iServerTime / 3600 % 24;
-	int iMinutes = iServerTime / 60 % 60;
-	int iSeconds = iServerTime % 60;
-
-	if (iDays)
-		return std::format("{}d {}h", iDays, iHours);
-	else if (iHours)
-		return std::format("{}h {}m", iHours, iMinutes);
-	else
-		return std::format("{}m {}s", iMinutes, iSeconds);
-}
-
 void CNoSpreadHitscan::AskForPlayerPerf()
 {
 	if (!ShouldRun())
@@ -118,12 +103,6 @@ bool CNoSpreadHitscan::ParsePlayerPerf(const std::string& sMsg)
 
 		float flMantissaStep = CalcMantissaStep(m_flServerTime);
 		m_bSynced = flMantissaStep >= 1.f || bLoopback;
-
-		if (flMantissaStep > m_flMantissaStep && (m_bSynced || !m_flMantissaStep))
-		{
-			SDK::Output("Seed Prediction", m_bSynced ? std::format("Synced ({})", m_dTimeDelta).c_str() : "Not synced, step too low", Vars::Menu::Theme::Accent.Value);
-			SDK::Output("Seed Prediction", std::format("Age {}; Step {}", GetFormat(m_flServerTime), flMantissaStep).c_str(), Vars::Menu::Theme::Accent.Value);
-		}
 		m_flMantissaStep = flMantissaStep;
 
 		return true;
@@ -138,9 +117,6 @@ void CNoSpreadHitscan::Run(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, CUserCmd* 
 		return;
 
 	m_iSeed = GetSeed(pCmd);
-#ifdef SEEDPRED_DEBUG
-	SDK::Output("CNoSpreadHitscan::Run", std::format("{}: {}", SDK::PlatFloatTime() + m_dTimeDelta, m_iSeed).c_str(), { 255, 0, 0 });
-#endif
 
 	if (!m_bSynced)
 		return;
@@ -195,34 +171,4 @@ void CNoSpreadHitscan::Run(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, CUserCmd* 
 	Math::ClampAngles(pCmd->viewangles);
 
 	G::SilentAngles = true;
-}
-
-void CNoSpreadHitscan::Draw(CTFPlayer* pLocal)
-{
-	if (!(Vars::Menu::Indicators.Value & Vars::Menu::IndicatorsEnum::SeedPrediction) || !ShouldRun() || !pLocal->IsAlive())
-		return;
-
-	int x = Vars::Menu::SeedPredictionDisplay.Value.x;
-	int y = Vars::Menu::SeedPredictionDisplay.Value.y + 8;
-	const auto& fFont = H::Fonts.GetFont(FONT_INDICATORS);
-	const int nTall = fFont.m_nTall + H::Draw.Scale(1);
-
-	EAlign align = ALIGN_TOP;
-	if (x <= 100 + H::Draw.Scale(50, Scale_Round))
-	{
-		x -= H::Draw.Scale(42, Scale_Round);
-		align = ALIGN_TOPLEFT;
-	}
-	else if (x >= H::Draw.m_nScreenW - 100 - H::Draw.Scale(50, Scale_Round))
-	{
-		x += H::Draw.Scale(42, Scale_Round);
-		align = ALIGN_TOPRIGHT;
-	}
-
-	const auto& cColor = m_bSynced ? Vars::Menu::Theme::Active.Value : Vars::Menu::Theme::Inactive.Value;
-
-	H::Draw.StringOutlined(fFont, x, y, cColor, Vars::Menu::Theme::Background.Value, align, std::format("Uptime {}", GetFormat(m_flServerTime)).c_str());
-	H::Draw.StringOutlined(fFont, x, y += nTall, cColor, Vars::Menu::Theme::Background.Value, align, std::format("Mantissa step {}", m_flMantissaStep).c_str());
-	if (Vars::Debug::Info.Value)
-		H::Draw.StringOutlined(fFont, x, y += nTall, cColor, Vars::Menu::Theme::Background.Value, align, std::format("Delta {:.3f}", m_dTimeDelta).c_str());
 }
