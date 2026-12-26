@@ -15,7 +15,9 @@ static inline void StorePlayer(CTFPlayer* pPlayer, CTFPlayer* pLocal, Group_t* p
 		: !I::Input->CAM_IsThirdPerson() && iIndex == I::EngineClient->GetLocalPlayer())
 		return;
 
-	auto pWeapon = pPlayer->m_hActiveWeapon()->As<CTFWeaponBase>();
+	CTFWeaponBase* pWeapon = nullptr;
+	if (auto pWeaponEnt = pPlayer->m_hActiveWeapon().Get())
+		pWeapon = pWeaponEnt->As<CTFWeaponBase>();
 	auto pResource = H::Entities.GetResource();
 	bool bLocal = pPlayer->entindex() == I::EngineClient->GetLocalPlayer();
 	int iClassNum = pPlayer->m_iClass();

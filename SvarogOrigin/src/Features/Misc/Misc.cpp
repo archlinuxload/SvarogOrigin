@@ -128,7 +128,16 @@ void CMisc::AutoRevJump(CTFPlayer* pLocal, CUserCmd* pCmd)
 
 void CMisc::AutoStrafe(CTFPlayer* pLocal, CUserCmd* pCmd)
 {
-	if (!Vars::Misc::Movement::AutoStrafe.Value || pLocal->m_hGroundEntity() || !(pLocal->m_afButtonLast() & IN_JUMP) && (pCmd->buttons & IN_JUMP))
+	static float flAutoStrafeSide = 1.f;
+	if (!Vars::Misc::Movement::AutoStrafe.Value)
+	{
+		flAutoStrafeSide = 1.f;
+		return;
+	}
+	if (pLocal->m_hGroundEntity())
+		flAutoStrafeSide = 1.f;
+
+	if (pLocal->m_hGroundEntity() || !(pLocal->m_afButtonLast() & IN_JUMP) && (pCmd->buttons & IN_JUMP))
 		return;
 
 	switch (Vars::Misc::Movement::AutoStrafe.Value)
@@ -193,11 +202,11 @@ void CMisc::AutoStrafe(CTFPlayer* pLocal, CUserCmd* pCmd)
 
 		Vec3 vPerp = { vVelDir.y, -vVelDir.x, 0.f };
 		float flSideDot = vForward.x * vPerp.x + vForward.y * vPerp.y;
-		static float flSide = 1.f;
+		float flSide = flAutoStrafeSide;
 		if (flSideDot > 0.15f)
-			flSide = 1.f;
+			flSide = flAutoStrafeSide = 1.f;
 		else if (flSideDot < -0.15f)
-			flSide = -1.f;
+			flSide = flAutoStrafeSide = -1.f;
 
 		Vec3 vWish = vPerp * flSide;
 		float flMoveSpeed = cl_sidespeed->GetFloat() * Math::RemapVal(Vars::Misc::Movement::AutoStrafeTurnScale.Value, 0.f, 1.f, 0.75f, 1.f);

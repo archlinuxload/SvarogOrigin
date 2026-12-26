@@ -179,8 +179,8 @@ bool CAimbotGlobal::ShouldMultipoint(CBaseEntity* pEntity, int nHitbox, int iHit
 	case HITBOX_SPINE0:
 	case HITBOX_SPINE1:
 	case HITBOX_SPINE2:
-	case HITBOX_SPINE3:
-	case HITBOX_PELVIS: return iHitboxes & Vars::Aimbot::Hitscan::HitboxesEnum::Body;
+	case HITBOX_SPINE3: return iHitboxes & Vars::Aimbot::Hitscan::HitboxesEnum::Body;
+	case HITBOX_PELVIS: return iHitboxes & Vars::Aimbot::Hitscan::HitboxesEnum::Pelvis;
 	case HITBOX_LEFT_UPPERARM:
 	case HITBOX_LEFT_FOREARM:
 	case HITBOX_LEFT_HAND:
