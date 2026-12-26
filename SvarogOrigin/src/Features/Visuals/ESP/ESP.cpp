@@ -83,7 +83,7 @@ static inline void StorePlayer(CTFPlayer* pPlayer, CTFPlayer* pLocal, Group_t* p
 
 				if (!vTags.empty())
 				{
-					std::sort(vTags.begin(), vTags.end(), [&](const auto a, const auto b) -> bool
+					std::sort(vTags.begin(), vTags.end(), [&](const auto& a, const auto& b) -> bool
 					{
 						// sort by priority if unequal
 						if (std::get<2>(a) != std::get<2>(b))
@@ -99,11 +99,12 @@ static inline void StorePlayer(CTFPlayer* pPlayer, CTFPlayer* pLocal, Group_t* p
 		}
 	}
 
-	float flHealth = pPlayer->m_iHealth(), flMaxHealth = pPlayer->GetMaxHealth();
+	float flHealth = pPlayer->m_iHealth(), flMaxHealth = std::max(pPlayer->GetMaxHealth(), 1.f);
 	if (pGroup->m_iESP & ESPEnum::HealthBar)
 	{
+		const float flOverhealStep = std::max(floorf(flMaxHealth / 10.f) * 5.f, 1.f);
 		tCache.m_flHealth = flHealth > flMaxHealth
-			? 1.f + std::clamp((flHealth - flMaxHealth) / (floorf(flMaxHealth / 10.f) * 5), 0.f, 1.f)
+			? 1.f + std::clamp((flHealth - flMaxHealth) / flOverhealStep, 0.f, 1.f)
 			: std::clamp(flHealth / flMaxHealth, 0.f, 1.f);
 		Color_t tColor = Vars::Colors::IndicatorBad.Value.Lerp(Vars::Colors::IndicatorGood.Value, std::clamp(tCache.m_flHealth, 0.f, 1.f), LerpEnum::HSV);
 		tCache.m_vBars.emplace_back(ALIGN_LEFT, tCache.m_flHealth, tColor, Vars::Colors::IndicatorMisc.Value);
