@@ -761,7 +761,7 @@ void CESP::DrawPlayers()
 	static bool s_bLastLeft = false, s_bLastRight = false;
 	const bool bLeft = (GetAsyncKeyState(VK_LBUTTON) & 0x8000) != 0;
 	const bool bRight = (GetAsyncKeyState(VK_RBUTTON) & 0x8000) != 0;
-	const bool bClickEnabled = Vars::ESP::TargetSelect.Value && !F::Menu.m_bIsOpen();
+	const bool bClickEnabled = Vars::ESP::TargetSelect.Value && !F::Menu.m_bIsOpen;
 	POINT tCursor = {};
 	if (bClickEnabled)
 		GetCursorPos(&tCursor);
