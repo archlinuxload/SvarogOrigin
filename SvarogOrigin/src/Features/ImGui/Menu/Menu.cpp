@@ -202,7 +202,7 @@ void CMenu::DrawMenu()
 
 		/* rounded outer rim */
 		pDrawList->AddRect(vDrawPos + ImVec2(flBorder, flBorder), vDrawPos + vWindowSize - ImVec2(flBorder, flBorder),
-			bRainbow ? F::Render.RainbowU32(0.f, 0.32f) : F::Render.Background2, flRound, 0, H::Draw.Scale());
+			bRainbow ? F::Render.RainbowU32(0.f, 0.32f) : ImU32(F::Render.Background2), flRound, 0, H::Draw.Scale());
 		if (bRainbow)
 			FRainbowBar(pDrawList, vDrawPos + ImVec2(flRound, H::Draw.Scale(1)),
 				vDrawPos + ImVec2(vWindowSize.x - flRound, H::Draw.Scale(2)), 0.55f);

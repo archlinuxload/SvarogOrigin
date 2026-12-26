@@ -538,16 +538,24 @@ namespace ImGui
 	}
 
 	/* horizontal spectrum bar with 4-corner gradient, used for subtle accents */
-	inline void FRainbowBar(ImDrawList* pDrawList, ImVec2 vMin, ImVec2 vMax, float flAlpha = 0.9f, float flPhaseOffset = 0.f)
+	inline void FRainbowBar(ImDrawList* pDrawList, ImVec2 vMin, ImVec2 vMax, float flAlpha = 0.9f, float flPhaseOffset = 0.f, float flRounding = 0.f)
 	{
 		const float flStretch = std::clamp(Vars::Menu::Theme::RainbowStretch.Value, 0.25f, 3.f);
 		const float flSpan = 0.22f * flStretch;
 		const float flPhase = flPhaseOffset;
-		pDrawList->AddRectFilledMultiColor(vMin, vMax,
-			F::Render.RainbowU32(flPhase, flAlpha),
-			F::Render.RainbowU32(flPhase + flSpan, flAlpha),
-			F::Render.RainbowU32(flPhase + flSpan, flAlpha),
-			F::Render.RainbowU32(flPhase, flAlpha));
+		const ImU32 uLeft = F::Render.RainbowU32(flPhase, flAlpha);
+		const ImU32 uRight = F::Render.RainbowU32(flPhase + flSpan, flAlpha);
+
+		if (flRounding > 0.5f)
+		{
+			const float flInset = std::min(flRounding, (vMax.x - vMin.x) * 0.5f);
+			pDrawList->AddRectFilled(vMin, vMax, F::Render.RainbowU32(flPhase + flSpan * 0.5f, flAlpha), flRounding);
+			pDrawList->AddRectFilledMultiColor({ vMin.x + flInset, vMin.y }, { vMax.x - flInset, vMax.y }, uLeft, uRight, uRight, uLeft);
+		}
+		else
+		{
+			pDrawList->AddRectFilledMultiColor(vMin, vMax, uLeft, uRight, uRight, uLeft);
+		}
 	}
 
 	/* animated rainbow text: per-glyph gradient fill and/or soft outline */
@@ -1187,7 +1195,7 @@ namespace ImGui
 			{
 				if (bAnimated)
 				{
-					pDrawList->AddRectFilled(vMin, vMax, F::Render.RainbowColor(float(i) * 0.11f, 0.15f * GetStyle().Alpha), flHeight * 0.5f);
+					FRainbowBar(pDrawList, vMin, vMax, 0.15f * GetStyle().Alpha, float(i) * 0.11f, flHeight * 0.5f);
 					FRainbowBar(pDrawList, vMin + ImVec2(flPadX, flHeight - H::Draw.Scale(2)), vMax - ImVec2(flPadX, 0.f), 0.85f * GetStyle().Alpha, float(i) * 0.11f);
 					pDrawList->AddRect(vMin, vMax, F::Render.RainbowU32(float(i) * 0.11f, 0.35f * GetStyle().Alpha), flHeight * 0.5f, 0, H::Draw.Scale());
 					PushStyleColor(ImGuiCol_Text, F::Render.RainbowU32(float(i) * 0.11f, GetStyle().Alpha));
@@ -1274,7 +1282,7 @@ namespace ImGui
 			{
 				if (bAnimated)
 				{
-					FRainbowBar(pDrawList, vMin, vMax, 0.14f * GetStyle().Alpha, float(i) * 0.13f);
+					FRainbowBar(pDrawList, vMin, vMax, 0.14f * GetStyle().Alpha, float(i) * 0.13f, flHeight * 0.5f);
 					pDrawList->AddRect(vMin + ImVec2(H::Draw.Scale(0.5f), H::Draw.Scale(0.5f)), vMax - ImVec2(H::Draw.Scale(0.5f), H::Draw.Scale(0.5f)),
 						F::Render.RainbowU32(float(i) * 0.13f, 0.45f * GetStyle().Alpha), flHeight * 0.5f, 0, H::Draw.Scale());
 				}
@@ -1368,7 +1376,7 @@ namespace ImGui
 		}
 
 		if (bEnabled && Vars::Menu::Theme::Rainbow.Value)
-			FRainbowBar(GetWindowDrawList(), vDrawPos, vDrawPos + vSize, 0.88f);
+			FRainbowBar(GetWindowDrawList(), vDrawPos, vDrawPos + vSize, 0.88f, 0.f, flRounding);
 		else
 			GetWindowDrawList()->AddRectFilled(vDrawPos, vDrawPos + vSize, tFill, flRounding);
 		if (bWithin)
@@ -1461,7 +1469,7 @@ namespace ImGui
 		}
 
 		if (*pVar && Vars::Menu::Theme::Rainbow.Value)
-			FRainbowBar(pDrawList, vSwitchMin, vSwitchMax, flAlpha);
+			FRainbowBar(pDrawList, vSwitchMin, vSwitchMax, flAlpha, 0.f, flRadius);
 		else
 			pDrawList->AddRectFilled(vSwitchMin, vSwitchMax, tFill, flRadius);
 		float flKnobX = *pVar ? vSwitchMax.x - flRadius : vSwitchMin.x + flRadius;
