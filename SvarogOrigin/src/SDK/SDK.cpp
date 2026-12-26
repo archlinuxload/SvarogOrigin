@@ -157,6 +157,9 @@ std::string SDK::ConvertWideToUTF8(const std::wstring& sSource)
 HWND SDK::GetTeamFortressWindow()
 {
 	static HWND hWindow = nullptr;
+	// Окно может пересоздаться при смене рендера/режима экрана — не держим мёртвый HWND.
+	if (hWindow && !IsWindow(hWindow))
+		hWindow = nullptr;
 	if (!hWindow)
 		EnumWindows(TeamFortressWindow, reinterpret_cast<LPARAM>(&hWindow));
 	return hWindow;
