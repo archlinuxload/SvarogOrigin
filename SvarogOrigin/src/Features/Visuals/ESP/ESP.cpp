@@ -99,7 +99,7 @@ static inline void StorePlayer(CTFPlayer* pPlayer, CTFPlayer* pLocal, Group_t* p
 		}
 	}
 
-	float flHealth = pPlayer->m_iHealth(), flMaxHealth = std::max(pPlayer->GetMaxHealth(), 1.f);
+	float flHealth = static_cast<float>(pPlayer->m_iHealth()), flMaxHealth = std::max(static_cast<float>(pPlayer->GetMaxHealth()), 1.f);
 	if (pGroup->m_iESP & ESPEnum::HealthBar)
 	{
 		const float flOverhealStep = std::max(floorf(flMaxHealth / 10.f) * 5.f, 1.f);
