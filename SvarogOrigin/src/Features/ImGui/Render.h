@@ -15,6 +15,10 @@ public:
 	void LoadStyle();
 	void DrawLoading();
 
+	float GetRainbowPhase() const;
+	ImColor RainbowColor(float flOffset = 0.f, float flAlpha = 1.f) const;
+	ImU32 RainbowU32(float flOffset = 0.f, float flAlpha = 1.f) const;
+
 	int Cursor = 2;
 
 	// Colors

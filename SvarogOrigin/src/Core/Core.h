@@ -11,6 +11,7 @@ namespace SvarogAudio
 {
 	void PlayLoad();
 	void PlayMenu(bool bOpen);
+	void PlayClick();
 }
 
 namespace SvarogUser

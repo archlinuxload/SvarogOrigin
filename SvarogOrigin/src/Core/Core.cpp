@@ -94,39 +94,46 @@ void CCore::LogFailText()
 namespace SvarogAudio
 {
 	struct Note_t { float flFreq, flStart, flDuration; };
-	enum class SoundEnum : intptr_t { Load, MenuOpen, MenuClose };
+	enum class SoundEnum : intptr_t { Load, MenuOpen, MenuClose, Click };
 
+	/* soft, low-register mallet tones instead of high-pitched beeps */
 	static void PlayChime(SoundEnum eSound)
 	{
 		static constexpr int iSampleRate = 44100;
 		static constexpr double dPi = 3.14159265358979323846;
 
 		static constexpr Note_t aLoadNotes[] = {
-			{ 523.25f, 0.00f, 0.14f }, // C5
-			{ 659.25f, 0.11f, 0.14f }, // E5
-			{ 783.99f, 0.22f, 0.16f }, // G5
-			{ 1046.50f, 0.36f, 0.40f } // C6
+			{ 220.00f, 0.00f, 0.36f }, // A3
+			{ 277.18f, 0.12f, 0.36f }, // C#4
+			{ 329.63f, 0.24f, 0.38f }, // E4
+			{ 440.00f, 0.38f, 0.62f }  // A4
 		};
 		static constexpr Note_t aOpenNotes[] = {
-			{ 783.99f, 0.00f, 0.13f }, // G5
-			{ 1174.66f, 0.10f, 0.22f } // D6
+			{ 293.66f, 0.00f, 0.24f }, // D4
+			{ 369.99f, 0.11f, 0.34f }  // F#4
 		};
 		static constexpr Note_t aCloseNotes[] = {
-			{ 587.33f, 0.00f, 0.13f }, // D5
-			{ 392.00f, 0.10f, 0.22f } // G4
+			{ 369.99f, 0.00f, 0.24f }, // F#4
+			{ 293.66f, 0.11f, 0.34f }  // D4
+		};
+		static constexpr Note_t aClickNotes[] = {
+			{ 261.63f, 0.00f, 0.065f } // C4, very soft tap
 		};
 
 		const Note_t* pNotes = aLoadNotes;
 		size_t uNoteCount = sizeof(aLoadNotes) / sizeof(aLoadNotes[0]);
-		float flLength = 0.80f, flGain = 0.22f;
+		float flLength = 1.05f, flGain = 0.20f;
 
 		switch (eSound)
 		{
 		case SoundEnum::MenuOpen:
-			pNotes = aOpenNotes, uNoteCount = sizeof(aOpenNotes) / sizeof(aOpenNotes[0]), flLength = 0.36f, flGain = 0.20f;
+			pNotes = aOpenNotes, uNoteCount = sizeof(aOpenNotes) / sizeof(aOpenNotes[0]), flLength = 0.50f, flGain = 0.17f;
 			break;
 		case SoundEnum::MenuClose:
-			pNotes = aCloseNotes, uNoteCount = sizeof(aCloseNotes) / sizeof(aCloseNotes[0]), flLength = 0.36f, flGain = 0.20f;
+			pNotes = aCloseNotes, uNoteCount = sizeof(aCloseNotes) / sizeof(aCloseNotes[0]), flLength = 0.50f, flGain = 0.17f;
+			break;
+		case SoundEnum::Click:
+			pNotes = aClickNotes, uNoteCount = sizeof(aClickNotes) / sizeof(aClickNotes[0]), flLength = 0.075f, flGain = 0.065f;
 			break;
 		default: break;
 		}
@@ -160,9 +167,11 @@ namespace SvarogAudio
 				if (dTime < tNote.flStart || dTime >= tNote.flStart + tNote.flDuration)
 					continue;
 				double dLocal = dTime - tNote.flStart;
-				double dEnv = std::min(1.0, dLocal / 0.008) * std::exp(-5.5 * dLocal / tNote.flDuration);
+				double dAttack = std::min(1.0, dLocal / 0.018);
+				double dRelease = std::min(1.0, (tNote.flDuration - dLocal) / 0.030);
+				double dEnv = dAttack * dRelease * std::exp(-3.2 * dLocal / tNote.flDuration);
 				double dPhase = 2.0 * dPi * tNote.flFreq * dLocal;
-				dSample += dEnv * (std::sin(dPhase) + 0.35 * std::sin(dPhase * 2.0) + 0.12 * std::sin(dPhase * 3.0));
+				dSample += dEnv * (std::sin(dPhase) + 0.12 * std::sin(dPhase * 2.0) + 0.03 * std::sin(dPhase * 3.0));
 			}
 			dSample *= flGain;
 			int16_t sSample = int16_t(std::clamp(dSample, -1.0, 1.0) * 32767.0);
@@ -193,6 +202,16 @@ namespace SvarogAudio
 	void PlayMenu(bool bOpen)
 	{
 		PlayAsync(bOpen ? SoundEnum::MenuOpen : SoundEnum::MenuClose);
+	}
+
+	void PlayClick()
+	{
+		static ULONGLONG uLastClick = 0;
+		const ULONGLONG uNow = GetTickCount64();
+		if (uNow - uLastClick < 45)
+			return;
+		uLastClick = uNow;
+		PlayAsync(SoundEnum::Click);
 	}
 }
 

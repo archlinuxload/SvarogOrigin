@@ -195,6 +195,11 @@ NAMESPACE_BEGIN(Vars)
 			CVar(Background, "Background color", Color_t(15, 17, 23, 250), VISUAL);
 			CVar(Active, "Active color", Color_t(240, 240, 245, 255), VISUAL);
 			CVar(Inactive, "Inactive color", Color_t(128, 133, 148, 255), VISUAL);
+			CVar(Rainbow, "Rainbow theme", true, VISUAL);
+			CVar(RainbowSpeed, "Rainbow speed", 0.35f, VISUAL | SLIDER_MIN | SLIDER_PRECISION, 0.05f, 2.f, 0.05f);
+			CVar(RainbowStretch, "Rainbow stretch", 1.f, VISUAL | SLIDER_MIN | SLIDER_PRECISION, 0.25f, 3.f, 0.05f);
+			CVar(RainbowText, "Rainbow text", true, VISUAL);
+			CVar(RainbowOutline, "Rainbow outline", false, VISUAL);
 		NAMESPACE_END(Theme)
 	NAMESPACE_END(Menu)
 
@@ -590,6 +595,11 @@ NAMESPACE_BEGIN(Vars)
 			CVar(Roll, VA_LIST("Roll", "Viewmodel roll"), 0.f, VISUAL | SLIDER_CLAMP | SLIDER_PRECISION, -180.f, 180.f, 5.f);
 			CVar(SwayScale, VA_LIST("Sway scale", "Viewmodel sway scale"), 0.f, VISUAL | SLIDER_MIN | SLIDER_PRECISION, 0.f, 5.f, 0.5f);
 			CVar(SwayInterp, VA_LIST("Sway interp", "Viewmodel sway interp"), 0.f, VISUAL | SLIDER_MIN | SLIDER_PRECISION, 0.f, 1.f, 0.1f);
+			CVarValues(WeaponTexture, "Weapon texture", std::string("Default"), VISUAL | DROPDOWN_CUSTOM, nullptr,
+				"Default", "Pure", "Flat", "Grid", "Grid + Flat");
+			CVarValues(HandTexture, "Hand texture", std::string("Default"), VISUAL | DROPDOWN_CUSTOM, nullptr,
+				"Default", "Pure", "Flat", "Grid", "Grid + Flat");
+			CVar(TextureGridScale, "Texture grid scale", 16.f, VISUAL | SLIDER_MIN | SLIDER_PRECISION, 8.f, 48.f, 2.f);
 		NAMESPACE_END(Viewmodel)
 
 		NAMESPACE_BEGIN(World)

@@ -1,5 +1,6 @@
 #pragma once
 #include "../Render.h"
+#include "../../../Core/Core.h"
 #include "../../../SDK/Helpers/Draw/Draw.h"
 #include "Menu.h"
 #include "../Fonts/MaterialDesign/IconDefinitions.h"
@@ -536,6 +537,67 @@ namespace ImGui
 			PopStyleVar();
 	}
 
+	/* horizontal spectrum bar with 4-corner gradient, used for subtle accents */
+	inline void FRainbowBar(ImDrawList* pDrawList, ImVec2 vMin, ImVec2 vMax, float flAlpha = 0.9f, float flPhaseOffset = 0.f)
+	{
+		const float flStretch = std::clamp(Vars::Menu::Theme::RainbowStretch.Value, 0.25f, 3.f);
+		const float flSpan = 0.22f * flStretch;
+		const float flPhase = flPhaseOffset;
+		pDrawList->AddRectFilledMultiColor(vMin, vMax,
+			F::Render.RainbowU32(flPhase, flAlpha),
+			F::Render.RainbowU32(flPhase + flSpan, flAlpha),
+			F::Render.RainbowU32(flPhase + flSpan, flAlpha),
+			F::Render.RainbowU32(flPhase, flAlpha));
+	}
+
+	/* animated rainbow text: per-glyph gradient fill and/or soft outline */
+	inline void FRainbowText(ImDrawList* pDrawList, const char* sText, ImFont* pFont, float flPx, ImVec2 vPos, float flAlpha = 1.f, bool bOverrideFill = false)
+	{
+		if (!sText || !*sText || !pDrawList)
+			return;
+
+		const bool bRainbow = Vars::Menu::Theme::Rainbow.Value;
+		const bool bFill = !bOverrideFill && Vars::Menu::Theme::RainbowText.Value;
+		const bool bOutline = bRainbow && Vars::Menu::Theme::RainbowOutline.Value;
+		flAlpha *= GetStyle().Alpha;
+
+		if (!bRainbow || (!bFill && !bOutline))
+		{
+			pDrawList->AddText(pFont ? pFont : GetFont(), flPx, vPos, F::Render.Active.Value.w > 0.f ? F::Render.Active : ImColor(0.95f, 0.96f, 0.985f, flAlpha), sText);
+			return;
+		}
+
+		ImFont* pUseFont = pFont ? pFont : GetFont();
+		const float flSpan = std::max(48.f, H::Draw.Scale(220.f) * std::clamp(Vars::Menu::Theme::RainbowStretch.Value, 0.25f, 3.f));
+		const float flBasePhase = F::Render.GetRainbowPhase();
+		const float flOutlineOffset = std::max(1.f, H::Draw.Scale(1.f));
+
+		float flX = vPos.x;
+		const char* pCursor = sText;
+		while (*pCursor)
+		{
+			const char* pEnd = pCursor + 1;
+			while ((*pEnd & 0xC0) == 0x80)
+				pEnd++;
+
+			const ImVec2 vCharSize = pUseFont->CalcTextSizeA(flPx, FLT_MAX, 0.f, pCursor, pEnd);
+			const float flPhase = flBasePhase + (flX - vPos.x) / flSpan;
+
+			if (bOutline)
+			{
+				const ImU32 uOutline = F::Render.RainbowU32(flPhase, 0.55f * flAlpha);
+				for (const ImVec2& vDir : { ImVec2(-1.f, 0.f), ImVec2(1.f, 0.f), ImVec2(0.f, -1.f), ImVec2(0.f, 1.f),
+											ImVec2(-1.f, -1.f), ImVec2(1.f, -1.f), ImVec2(-1.f, 1.f), ImVec2(1.f, 1.f) })
+					pDrawList->AddText(pUseFont, flPx, { flX + vDir.x * flOutlineOffset, vPos.y + vDir.y * flOutlineOffset }, uOutline, pCursor, pEnd);
+			}
+
+			const ImU32 uFill = bFill ? F::Render.RainbowU32(flPhase, flAlpha) : ImGui::ColorConvertFloat4ToU32({ F::Render.Active.Value.x, F::Render.Active.Value.y, F::Render.Active.Value.z, flAlpha });
+			pDrawList->AddText(pUseFont, flPx, { flX, vPos.y }, uFill, pCursor, pEnd);
+			flX += vCharSize.x;
+			pCursor = pEnd;
+		}
+	}
+
 	inline bool FInputText(const char* sLabel, std::string& sText, float flWidth = H::Draw.Scale(150), ImGuiInputTextFlags iFlags = ImGuiInputTextFlags_None, ImGuiInputTextCallback fCallback = nullptr)
 	{
 		PushStyleVar(ImGuiStyleVar_FramePadding, { H::Draw.Scale(8), H::Draw.Scale(8) });
@@ -747,16 +809,14 @@ namespace ImGui
 			ImDrawList* pDrawList = GetWindowDrawList();
 			ImVec2 vDrawPos = GetDrawPos();
 
-			pDrawList->AddRectFilled(
+			FRainbowBar(pDrawList,
 				vDrawPos + vOriginalPos + ImVec2(-H::Draw.Scale(1), H::Draw.Scale(3)),
 				vDrawPos + vOriginalPos + ImVec2(H::Draw.Scale(2), H::Draw.Scale(16)),
-				F::Render.Accent, H::Draw.Scale(1.5f)
-			);
+				0.9f, float(FNV1A::Hash32(sLabel) & 0xFF) / 255.f);
 			SetCursorPos(vOriginalPos + ImVec2(H::Draw.Scale(8), 0));
 
-			PushFont(F::Render.FontBold);
-			TextColored(F::Render.Active, StripDoubleHash(sLabel).c_str());
-			PopFont();
+			FRainbowText(pDrawList, StripDoubleHash(sLabel).c_str(), F::Render.FontBold, F::Render.FontBold ? F::Render.FontBold->LegacySize : GetFont()->LegacySize,
+				vDrawPos + vOriginalPos + ImVec2(H::Draw.Scale(8), 0), 1.f);
 
 			SetCursorPos(vOriginalPos); DebugDummy({ 0, H::Draw.Scale(19 + flPaddingMod) });
 		}
@@ -1117,17 +1177,29 @@ namespace ImGui
 				*pVar = int(i);
 				bSelected = true;
 				bChanged = true;
+				SvarogAudio::PlayClick();
 				if (vStoredLabels.empty())
 					mLastHeights.clear();
 			}
 
+			const bool bAnimated = Vars::Menu::Theme::Rainbow.Value;
 			if (bSelected)
 			{
-				ImColor tGlow = F::Render.Accent;
-				tGlow.Value.w *= 0.18f * GetStyle().Alpha;
-				pDrawList->AddRectFilled(vMin - ImVec2(H::Draw.Scale(2), H::Draw.Scale(2)), vMax + ImVec2(H::Draw.Scale(2), H::Draw.Scale(2)), tGlow, (flHeight + H::Draw.Scale(4)) * 0.5f);
-				pDrawList->AddRectFilled(vMin, vMax, F::Render.Accent, flHeight * 0.5f);
-				PushStyleColor(ImGuiCol_Text, tDark.Value);
+				if (bAnimated)
+				{
+					pDrawList->AddRectFilled(vMin, vMax, F::Render.RainbowColor(float(i) * 0.11f, 0.15f * GetStyle().Alpha), flHeight * 0.5f);
+					FRainbowBar(pDrawList, vMin + ImVec2(flPadX, flHeight - H::Draw.Scale(2)), vMax - ImVec2(flPadX, 0.f), 0.85f * GetStyle().Alpha, float(i) * 0.11f);
+					pDrawList->AddRect(vMin, vMax, F::Render.RainbowU32(float(i) * 0.11f, 0.35f * GetStyle().Alpha), flHeight * 0.5f, 0, H::Draw.Scale());
+					PushStyleColor(ImGuiCol_Text, F::Render.RainbowU32(float(i) * 0.11f, GetStyle().Alpha));
+				}
+				else
+				{
+					ImColor tGlow = F::Render.Accent;
+					tGlow.Value.w *= 0.18f * GetStyle().Alpha;
+					pDrawList->AddRectFilled(vMin - ImVec2(H::Draw.Scale(2), H::Draw.Scale(2)), vMax + ImVec2(H::Draw.Scale(2), H::Draw.Scale(2)), tGlow, (flHeight + H::Draw.Scale(4)) * 0.5f);
+					pDrawList->AddRectFilled(vMin, vMax, F::Render.Accent, flHeight * 0.5f);
+					PushStyleColor(ImGuiCol_Text, tDark.Value);
+				}
 			}
 			else if (bHovered)
 			{
@@ -1148,7 +1220,11 @@ namespace ImGui
 
 			PushFont(F::Render.FontBold);
 			SetCursorPos({ vTabPos.x + flPadX + (sIcon ? flIconW + flIconGap : 0.f), vTabPos.y + (flHeight - vTextSize.y) * 0.5f });
-			TextUnformatted(sLabel);
+			if (bSelected && bAnimated)
+				FRainbowText(pDrawList, sLabel, F::Render.FontBold, F::Render.FontBold ? F::Render.FontBold->LegacySize : GetFont()->LegacySize,
+					vDrawPos + ImVec2(vTabPos.x + flPadX + (sIcon ? flIconW + flIconGap : 0.f), vTabPos.y + (flHeight - vTextSize.y) * 0.5f));
+			else
+				TextUnformatted(sLabel);
 			PopFont();
 			PopStyleColor();
 
@@ -1188,18 +1264,29 @@ namespace ImGui
 				*pVar = int(i);
 				bSelected = true;
 				bChanged = true;
+				SvarogAudio::PlayClick();
 				if (vStoredLabels.empty())
 					mLastHeights.clear();
 			}
 
+			const bool bAnimated = Vars::Menu::Theme::Rainbow.Value;
 			if (bSelected)
 			{
-				ImColor tFill = F::Render.Accent;
-				tFill.Value.w *= 0.16f;
-				ImColor tBorder = F::Render.Accent;
-				tBorder.Value.w *= 0.55f;
-				pDrawList->AddRectFilled(vMin, vMax, tFill, flHeight * 0.5f);
-				pDrawList->AddRect(vMin + ImVec2(H::Draw.Scale(0.5f), H::Draw.Scale(0.5f)), vMax - ImVec2(H::Draw.Scale(0.5f), H::Draw.Scale(0.5f)), tBorder, flHeight * 0.5f, 0, H::Draw.Scale());
+				if (bAnimated)
+				{
+					FRainbowBar(pDrawList, vMin, vMax, 0.14f * GetStyle().Alpha, float(i) * 0.13f);
+					pDrawList->AddRect(vMin + ImVec2(H::Draw.Scale(0.5f), H::Draw.Scale(0.5f)), vMax - ImVec2(H::Draw.Scale(0.5f), H::Draw.Scale(0.5f)),
+						F::Render.RainbowU32(float(i) * 0.13f, 0.45f * GetStyle().Alpha), flHeight * 0.5f, 0, H::Draw.Scale());
+				}
+				else
+				{
+					ImColor tFill = F::Render.Accent;
+					tFill.Value.w *= 0.16f;
+					ImColor tBorder = F::Render.Accent;
+					tBorder.Value.w *= 0.55f;
+					pDrawList->AddRectFilled(vMin, vMax, tFill, flHeight * 0.5f);
+					pDrawList->AddRect(vMin + ImVec2(H::Draw.Scale(0.5f), H::Draw.Scale(0.5f)), vMax - ImVec2(H::Draw.Scale(0.5f), H::Draw.Scale(0.5f)), tBorder, flHeight * 0.5f, 0, H::Draw.Scale());
+				}
 				PushStyleColor(ImGuiCol_Text, F::Render.Accent.Value);
 			}
 			else if (bHovered)
@@ -1212,7 +1299,11 @@ namespace ImGui
 
 			PushFont(F::Render.FontBold);
 			SetCursorPos({ vTabPos.x + flPadX, vTabPos.y + (flHeight - vTextSize.y) * 0.5f });
-			TextUnformatted(sLabel);
+			if (bSelected && bAnimated)
+				FRainbowText(pDrawList, sLabel, F::Render.FontBold, F::Render.FontBold ? F::Render.FontBold->LegacySize : GetFont()->LegacySize,
+					vDrawPos + ImVec2(vTabPos.x + flPadX, vTabPos.y + (flHeight - vTextSize.y) * 0.5f));
+			else
+				TextUnformatted(sLabel);
 			PopFont();
 			PopStyleColor();
 
@@ -1276,7 +1367,10 @@ namespace ImGui
 			GetWindowDrawList()->AddRectFilled(vDrawPos - ImVec2(H::Draw.Scale(2), H::Draw.Scale(2)), vDrawPos + vSize + ImVec2(H::Draw.Scale(2), H::Draw.Scale(2)), tGlow, flRounding + H::Draw.Scale(2));
 		}
 
-		GetWindowDrawList()->AddRectFilled(vDrawPos, vDrawPos + vSize, tFill, flRounding);
+		if (bEnabled && Vars::Menu::Theme::Rainbow.Value)
+			FRainbowBar(GetWindowDrawList(), vDrawPos, vDrawPos + vSize, 0.88f);
+		else
+			GetWindowDrawList()->AddRectFilled(vDrawPos, vDrawPos + vSize, tFill, flRounding);
 		if (bWithin)
 		{
 			ImColor tOverlay = bClicked ? ImColor(0.f, 0.f, 0.f, 0.14f) : ImColor(1.f, 1.f, 1.f, 0.12f);
@@ -1301,6 +1395,8 @@ namespace ImGui
 			*pHovered = IsItemHovered();
 		if (Disabled)
 			bReturn = false;
+		if (bReturn)
+			SvarogAudio::PlayClick();
 
 		SetCursorPos(vOriginalPos);
 		AddRowSize(vOriginalPos, vSize + ImVec2(0, GetStyle().WindowPadding.y));
@@ -1340,7 +1436,10 @@ namespace ImGui
 		else if (IsItemHovered())
 			SetMouseCursor(ImGuiMouseCursor_Hand);
 		if (bReturn)
+		{
 			*pVar = !*pVar;
+			SvarogAudio::PlayClick();
+		}
 
 		ImDrawList* pDrawList = GetWindowDrawList();
 		ImVec2 vDrawPos = GetDrawPos() + vOriginalPos;
@@ -1361,7 +1460,10 @@ namespace ImGui
 			pDrawList->AddRectFilled(vSwitchMin - ImVec2(H::Draw.Scale(2), H::Draw.Scale(2)), vSwitchMax + ImVec2(H::Draw.Scale(2), H::Draw.Scale(2)), tGlow, flRadius + H::Draw.Scale(2));
 		}
 
-		pDrawList->AddRectFilled(vSwitchMin, vSwitchMax, tFill, flRadius);
+		if (*pVar && Vars::Menu::Theme::Rainbow.Value)
+			FRainbowBar(pDrawList, vSwitchMin, vSwitchMax, flAlpha);
+		else
+			pDrawList->AddRectFilled(vSwitchMin, vSwitchMax, tFill, flRadius);
 		float flKnobX = *pVar ? vSwitchMax.x - flRadius : vSwitchMin.x + flRadius;
 		pDrawList->AddCircleFilled({ flKnobX, vSwitchMin.y + flRadius }, flKnobRadius, *pVar ? ImColor(0.06f, 0.07f, 0.09f, flAlpha) : F::Render.Active, 20);
 

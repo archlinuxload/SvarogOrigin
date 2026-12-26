@@ -52,7 +52,7 @@ void CRender::LoadColors()
 {
 	using namespace ImGui;
 
-	Accent = ColorByteToFloat(Vars::Menu::Theme::Accent.Value);
+	Accent = Vars::Menu::Theme::Rainbow.Value ? RainbowColor() : ColorByteToFloat(Vars::Menu::Theme::Accent.Value);
 	Background0 = ColorByteToFloat(Vars::Menu::Theme::Background.Value);
 	Background0p5 = ColorByteToFloat(Vars::Menu::Theme::Background.Value.Lerp({ 127, 127, 127 }, 0.5f / 9, LerpEnum::NoAlpha));
 	Background1 = ColorByteToFloat(Vars::Menu::Theme::Background.Value.Lerp({ 127, 127, 127 }, 1.f / 9, LerpEnum::NoAlpha));
@@ -93,6 +93,41 @@ void CRender::LoadColors()
 	colors[ImGuiCol_TextSelectedBg] = { Accent.Value.x, Accent.Value.y, Accent.Value.z, 0.35f };
 	colors[ImGuiCol_Text] = Active;
 	colors[ImGuiCol_WindowBg] = {};
+}
+
+float CRender::GetRainbowPhase() const
+{
+	static const auto tStart = std::chrono::steady_clock::now();
+	const float flSeconds = std::chrono::duration<float>(std::chrono::steady_clock::now() - tStart).count();
+	return flSeconds * Vars::Menu::Theme::RainbowSpeed.Value;
+}
+
+ImColor CRender::RainbowColor(float flOffset, float flAlpha) const
+{
+	if (!Vars::Menu::Theme::Rainbow.Value)
+	{
+		ImColor tColor = Accent;
+		tColor.Value.w *= flAlpha;
+		return tColor;
+	}
+
+	float flHue = std::fmod(GetRainbowPhase() + flOffset, 1.f);
+	if (flHue < 0.f)
+		flHue += 1.f;
+
+	ImVec4 tRGB;
+	ImGui::ColorConvertHSVtoRGB(flHue, 0.60f, 0.96f, tRGB.x, tRGB.y, tRGB.z);
+	/* soften toward pastel so the spectrum feels calm instead of neon */
+	tRGB.x = tRGB.x * 0.88f + 0.12f;
+	tRGB.y = tRGB.y * 0.88f + 0.12f;
+	tRGB.z = tRGB.z * 0.88f + 0.12f;
+	tRGB.w = flAlpha;
+	return ImColor(tRGB);
+}
+
+ImU32 CRender::RainbowU32(float flOffset, float flAlpha) const
+{
+	return RainbowColor(flOffset, flAlpha);
 }
 
 void CRender::LoadFonts()
@@ -220,9 +255,16 @@ void CRender::DrawLoading()
 	const float flTitleY = flCy - 142.f * flScale + (1.f - flTitleEntry) * 22.f * flScale;
 	const ImVec2 vTitlePos = { flCx - vTitleSize.x * 0.5f, flTitleY };
 
-	for (const ImVec2& vOffset : { ImVec2(-2.f, 0.f), ImVec2(2.f, 0.f), ImVec2(0.f, -2.f), ImVec2(0.f, 2.f) })
-		pDrawList->AddText(pTitleFont, flTitlePx, vTitlePos + vOffset * flScale, fCol(tAccent.x, tAccent.y, tAccent.z, 0.16f * flTitleAlpha), sTitle);
-	pDrawList->AddText(pTitleFont, flTitlePx, vTitlePos, fCol(0.95f, 0.96f, 0.985f, flTitleAlpha), sTitle);
+	if (Vars::Menu::Theme::Rainbow.Value)
+	{
+		FRainbowText(pDrawList, sTitle, pTitleFont, flTitlePx, vTitlePos, flTitleAlpha);
+	}
+	else
+	{
+		for (const ImVec2& vOffset : { ImVec2(-2.f, 0.f), ImVec2(2.f, 0.f), ImVec2(0.f, -2.f), ImVec2(0.f, 2.f) })
+			pDrawList->AddText(pTitleFont, flTitlePx, vTitlePos + vOffset * flScale, fCol(tAccent.x, tAccent.y, tAccent.z, 0.16f * flTitleAlpha), sTitle);
+		pDrawList->AddText(pTitleFont, flTitlePx, vTitlePos, fCol(0.95f, 0.96f, 0.985f, flTitleAlpha), sTitle);
+	}
 
 	/* version pill above title */
 	{
@@ -246,8 +288,15 @@ void CRender::DrawLoading()
 		const float flLineH = 2.f * flScale;
 		const ImVec2 vLineMin = { flCx - flLineHalf, flLineY };
 		const ImVec2 vLineMax = { flCx + flLineHalf, flLineY + flLineH };
-		const ImU32 uLine = fCol(tAccent.x, tAccent.y, tAccent.z, 0.9f * flTitleAlpha);
-		pDrawList->AddRectFilledMultiColor(vLineMin, vLineMax, fCol(tAccent.x, tAccent.y, tAccent.z, 0.f), uLine, uLine, fCol(tAccent.x, tAccent.y, tAccent.z, 0.f));
+		if (Vars::Menu::Theme::Rainbow.Value)
+		{
+			FRainbowBar(pDrawList, vLineMin, vLineMax, 0.9f * flTitleAlpha);
+		}
+		else
+		{
+			const ImU32 uLine = fCol(tAccent.x, tAccent.y, tAccent.z, 0.9f * flTitleAlpha);
+			pDrawList->AddRectFilledMultiColor(vLineMin, vLineMax, fCol(tAccent.x, tAccent.y, tAccent.z, 0.f), uLine, uLine, fCol(tAccent.x, tAccent.y, tAccent.z, 0.f));
+		}
 	}
 
 	/* emblem under title */
@@ -268,7 +317,10 @@ void CRender::DrawLoading()
 		{
 			const float flAngle = flRotation + i * (3.14159265358979323846f / 4.f);
 			const ImVec2 vDir = { cosf(flAngle), sinf(flAngle) };
-			pDrawList->AddLine(vEmblemCenter + vDir * (flSunRadius * 1.55f), vEmblemCenter + vDir * (flSunRadius * 2.35f), fCol(tAccent.x, tAccent.y, tAccent.z, 0.95f * flEmblemAlpha), 2.f * flScale);
+			const ImU32 uRay = Vars::Menu::Theme::Rainbow.Value
+				? F::Render.RainbowU32(i / 8.f, 0.95f * flEmblemAlpha)
+				: fCol(tAccent.x, tAccent.y, tAccent.z, 0.95f * flEmblemAlpha);
+			pDrawList->AddLine(vEmblemCenter + vDir * (flSunRadius * 1.55f), vEmblemCenter + vDir * (flSunRadius * 2.35f), uRay, 2.f * flScale);
 		}
 		pDrawList->AddCircle(vEmblemCenter, flSunRadius * 2.6f, fCol(tAccent.x, tAccent.y, tAccent.z, 0.28f * flEmblemAlpha), 40, 1.2f * flScale);
 		pDrawList->AddCircleFilled(vEmblemCenter, flSunRadius, fCol(tAccent.x, tAccent.y, tAccent.z, flEmblemAlpha), 32);
@@ -303,9 +355,16 @@ void CRender::DrawLoading()
 		const float flFillW = flBarW * flProgress;
 		if (flFillW > 1.f)
 		{
-			const ImU32 uLeft = fCol(tAccent.x, tAccent.y, tAccent.z, 0.35f * flProgressEntry);
-			const ImU32 uRight = fCol(tAccent.x, tAccent.y, tAccent.z, 0.95f * flProgressEntry);
-			pDrawList->AddRectFilledMultiColor({ flBarX, flBarY }, { flBarX + flFillW, flBarY + flBarH }, uLeft, uRight, uRight, uLeft);
+			if (Vars::Menu::Theme::Rainbow.Value)
+			{
+				FRainbowBar(pDrawList, { flBarX, flBarY }, { flBarX + flFillW, flBarY + flBarH }, 0.95f * flProgressEntry);
+			}
+			else
+			{
+				const ImU32 uLeft = fCol(tAccent.x, tAccent.y, tAccent.z, 0.35f * flProgressEntry);
+				const ImU32 uRight = fCol(tAccent.x, tAccent.y, tAccent.z, 0.95f * flProgressEntry);
+				pDrawList->AddRectFilledMultiColor({ flBarX, flBarY }, { flBarX + flFillW, flBarY + flBarH }, uLeft, uRight, uRight, uLeft);
+			}
 			pDrawList->AddCircleFilled({ flBarX + flFillW, flBarY + flBarH * 0.5f }, 3.f * flScale, fCol(0.98f, 0.86f, 0.62f, flProgressEntry), 16);
 		}
 	}

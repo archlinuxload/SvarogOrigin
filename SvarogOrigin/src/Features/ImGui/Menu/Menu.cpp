@@ -37,6 +37,8 @@ void CMenu::DrawMenu()
 		const float flHeader = H::Draw.Scale(64);
 		const float flSubBar = H::Draw.Scale(44);
 		const float flBorder = H::Draw.Scale(0.5f) - 0.5f;
+		const float flRound = H::Draw.Scale(20);
+		const bool bRainbow = Vars::Menu::Theme::Rainbow.Value;
 
 		static int iTab = 0, iAimbotTab = 0, iVisualsTab = 0, iLogsTab = 0, iSettingsTab = 0;
 		static std::string sSearch = "";
@@ -46,12 +48,18 @@ void CMenu::DrawMenu()
 		if (!F::Binds.GetBind(CurrentBind, &tBind))
 			CurrentBind = DEFAULT_BIND;
 
-		/* base window */
-		pDrawList->AddRectFilled(vDrawPos, vDrawPos + vWindowSize, F::Render.Background0, H::Draw.Scale(12));
+		/* soft rounded shell */
+		pDrawList->AddRectFilled(vDrawPos, vDrawPos + vWindowSize, F::Render.Background0, flRound);
 
 		/* header */
-		pDrawList->AddRectFilled(vDrawPos, vDrawPos + ImVec2(vWindowSize.x, flHeader), F::Render.Background1, H::Draw.Scale(12), ImDrawFlags_RoundCornersTop);
-		pDrawList->AddRectFilled(vDrawPos + ImVec2(0, flHeader - H::Draw.Scale(1)), vDrawPos + ImVec2(vWindowSize.x, flHeader), F::Render.Background2);
+		pDrawList->AddRectFilled(vDrawPos, vDrawPos + ImVec2(vWindowSize.x, flHeader), F::Render.Background1, flRound, ImDrawFlags_RoundCornersTop);
+		if (bRainbow)
+		{
+			FRainbowBar(pDrawList, vDrawPos + ImVec2(flRound, flHeader - H::Draw.Scale(2)),
+				vDrawPos + ImVec2(vWindowSize.x - flRound, flHeader), 0.65f);
+		}
+		else
+			pDrawList->AddRectFilled(vDrawPos + ImVec2(0, flHeader - H::Draw.Scale(1)), vDrawPos + ImVec2(vWindowSize.x, flHeader), F::Render.Background2);
 
 		/* brand */
 		bool bBrand = !Vars::Menu::CheatTitle.Value.empty();
@@ -77,9 +85,9 @@ void CMenu::DrawMenu()
 			pDrawList->AddCircleFilled(vSunCenter, flSunRadius, F::Render.Accent, 20);
 
 			SetCursorPos({ H::Draw.Scale(62), H::Draw.Scale(13) });
-			PushStyleColor(ImGuiCol_Text, F::Render.Active.Value);
-			FText(TruncateText(Vars::Menu::CheatTitle.Value, int(H::Draw.Scale(122)), F::Render.FontBold).c_str(), {}, 0, F::Render.FontBold);
-			PopStyleColor();
+			const std::string sTitle = TruncateText(Vars::Menu::CheatTitle.Value, int(H::Draw.Scale(122)), F::Render.FontBold);
+			FRainbowText(pDrawList, sTitle.c_str(), F::Render.FontBold, F::Render.FontBold ? F::Render.FontBold->LegacySize : GetFont()->LegacySize,
+				vDrawPos + ImVec2(H::Draw.Scale(62), H::Draw.Scale(13)));
 
 			SetCursorPos({ H::Draw.Scale(63), H::Draw.Scale(36) });
 			PushStyleColor(ImGuiCol_Text, ImVec4(F::Render.Accent.Value.x, F::Render.Accent.Value.y, F::Render.Accent.Value.z, 0.75f));
@@ -182,20 +190,34 @@ void CMenu::DrawMenu()
 		}
 
 		/* sub bar divider */
+		if (bRainbow)
+			FRainbowBar(pDrawList, vDrawPos + ImVec2(H::Draw.Scale(14), flHeader + flSubBar - H::Draw.Scale(1)),
+				vDrawPos + ImVec2(vWindowSize.x - H::Draw.Scale(14), flHeader + flSubBar), 0.30f);
+		else
 		{
 			ImColor tLine = F::Render.Background2;
 			tLine.Value.w *= 0.55f;
 			pDrawList->AddRectFilled(vDrawPos + ImVec2(H::Draw.Scale(14), flHeader + flSubBar - H::Draw.Scale(1)), vDrawPos + ImVec2(vWindowSize.x - H::Draw.Scale(14), flHeader + flSubBar), tLine);
 		}
 
-		/* outer border */
-		pDrawList->AddRect(vDrawPos + ImVec2(flBorder, flBorder), vDrawPos + vWindowSize - ImVec2(flBorder, flBorder), F::Render.Background2, H::Draw.Scale(12), 0, H::Draw.Scale());
+		/* rounded outer rim */
+		pDrawList->AddRect(vDrawPos + ImVec2(flBorder, flBorder), vDrawPos + vWindowSize - ImVec2(flBorder, flBorder),
+			bRainbow ? F::Render.RainbowU32(0.f, 0.32f) : F::Render.Background2, flRound, 0, H::Draw.Scale());
+		if (bRainbow)
+			FRainbowBar(pDrawList, vDrawPos + ImVec2(flRound, H::Draw.Scale(1)),
+				vDrawPos + ImVec2(vWindowSize.x - flRound, H::Draw.Scale(2)), 0.55f);
+
+		/* bowl-shaped inner tray */
+		const ImVec2 vTrayMin = vDrawPos + ImVec2(H::Draw.Scale(8), flHeader + flSubBar);
+		const ImVec2 vTrayMax = vDrawPos + vWindowSize - ImVec2(H::Draw.Scale(8), H::Draw.Scale(8));
+		pDrawList->AddRectFilled(vTrayMin, vTrayMax, F::Render.Background0p5, H::Draw.Scale(14));
+		pDrawList->AddRect(vTrayMin + ImVec2(flBorder, flBorder), vTrayMax - ImVec2(flBorder, flBorder), F::Render.Background2, H::Draw.Scale(14), 0, H::Draw.Scale());
 
 		/* content */
-		SetCursorPos({ 0, flHeader + flSubBar });
+		SetCursorPos({ H::Draw.Scale(12), flHeader + flSubBar + H::Draw.Scale(4) });
 		PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0);
 		PushStyleVar(ImGuiStyleVar_WindowPadding, { H::Draw.Scale(12), H::Draw.Scale(10) });
-		if (BeginChild("Page", { vWindowSize.x, vWindowSize.y - flHeader - flSubBar }, ImGuiChildFlags_AlwaysUseWindowPadding))
+		if (BeginChild("Page", { vWindowSize.x - H::Draw.Scale(16), vWindowSize.y - flHeader - flSubBar - H::Draw.Scale(12) }, ImGuiChildFlags_AlwaysUseWindowPadding))
 		{
 			if (!bSearch)
 			{
@@ -1290,6 +1312,15 @@ void CMenu::MenuVisuals(int iTab)
 						FSlider(Vars::Visuals::Viewmodel::SwayInterp, FSliderEnum::Right);
 					}
 					PopTransparent();
+					FSDropdown(Vars::Visuals::Viewmodel::WeaponTexture, FDropdownEnum::Left);
+					FSDropdown(Vars::Visuals::Viewmodel::HandTexture, FDropdownEnum::Right);
+					const bool bGrid = Vars::Visuals::Viewmodel::WeaponTexture.Value.find("Grid") != std::string::npos
+						|| Vars::Visuals::Viewmodel::HandTexture.Value.find("Grid") != std::string::npos;
+					PushTransparent(!bGrid);
+					{
+						FSlider(Vars::Visuals::Viewmodel::TextureGridScale);
+					}
+					PopTransparent();
 				} EndSection();
 				if (Section("World"))
 				{
@@ -1343,6 +1374,16 @@ void CMenu::MenuVisuals(int iTab)
 					FColorPicker(Vars::Menu::Theme::Background, FColorPickerEnum::Right);
 					FColorPicker(Vars::Menu::Theme::Active, FColorPickerEnum::Left);
 					FColorPicker(Vars::Menu::Theme::Inactive, FColorPickerEnum::Right);
+
+					FToggle(Vars::Menu::Theme::Rainbow, FToggleEnum::Left);
+					FToggle(Vars::Menu::Theme::RainbowText, FToggleEnum::Right);
+					FToggle(Vars::Menu::Theme::RainbowOutline, FToggleEnum::Left);
+					PushTransparent(!Vars::Menu::Theme::Rainbow.Value);
+					{
+						FSlider(Vars::Menu::Theme::RainbowSpeed, FSliderEnum::Left);
+						FSlider(Vars::Menu::Theme::RainbowStretch, FSliderEnum::Right);
+					}
+					PopTransparent();
 
 					FSDropdown(Vars::Menu::CheatTitle, FDropdownEnum::Left);
 					FSDropdown(Vars::Menu::CheatTag, FDropdownEnum::Right);
