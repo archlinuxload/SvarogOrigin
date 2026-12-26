@@ -232,7 +232,7 @@ float CAimbotProjectile::GetSplashRadius(CBaseEntity* pProjectile, CTFWeaponBase
 			flRadius = TF_ROCKET_RADIUS;
 		break;
 	case ETFClassID::CTFProjectile_Flare:
-		if (pWeapon && pWeapon->As<CTFFlareGun>()->GetFlareGunType() == FLAREGUN_SCORCHSHOT)
+		if (pWeapon && pWeapon->GetClassID() == ETFClassID::CTFFlareGun && pWeapon->As<CTFFlareGun>()->GetFlareGunType() == FLAREGUN_SCORCHSHOT)
 			flRadius = TF_FLARE_DET_RADIUS;
 		break;
 	case ETFClassID::CTFProjectile_Jar:
@@ -259,6 +259,8 @@ static inline float ArmTime(CTFWeaponBase* pWeapon)
 	if (Vars::Aimbot::Projectile::Modifiers.Value & Vars::Aimbot::Projectile::ModifiersEnum::UseArmTime && pWeapon->GetWeaponID() == TF_WEAPON_PIPEBOMBLAUNCHER)
 	{
 		static auto tf_grenadelauncher_livetime = H::ConVars.FindVar("tf_grenadelauncher_livetime");
+		if (!tf_grenadelauncher_livetime)
+			return 0.f;
 		const float flLiveTime = tf_grenadelauncher_livetime->GetFloat();
 		return SDK::AttribHookValue(flLiveTime, "sticky_arm_time", pWeapon);
 	}
