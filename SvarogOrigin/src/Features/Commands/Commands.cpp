@@ -84,10 +84,32 @@ static std::unordered_map<uint32_t, CommandCallback> s_mCommands = {
 		SDK::Output("svarog_info", std::format("SvarogOrigin | Steam: {} | Steam age: {} | Uptime: {:.0f}s",
 			SvarogUser::GetName(), SvarogUser::GetAccountAge(), GetTickCount64() / 1000.f).c_str(), Vars::Menu::Theme::Accent.Value);
 	})
+	AddCommand("svarog_dump",
+	{
+		const std::string sPath = S::FolderPath() + "\\vars_dump.txt";
+		std::ofstream f(sPath);
+		if (!f)
+		{
+			SDK::Output("svarog_dump", "Could not open vars_dump.txt");
+			return;
+		}
+		int iCount = 0;
+		for (auto pBase : G::Vars)
+		{
+			if (auto p = pBase->As<bool>()) f << pBase->Name() << " = " << (*p ? "true" : "false") << "\n";
+			else if (auto p = pBase->As<int>()) f << pBase->Name() << " = " << p->Value << "\n";
+			else if (auto p = pBase->As<float>()) f << pBase->Name() << " = " << p->Value << "\n";
+			else if (auto p = pBase->As<std::string>()) f << pBase->Name() << " = " << p->Value << "\n";
+			else continue;
+			iCount++;
+		}
+		f.close();
+		SDK::Output("svarog_dump", std::format("Dumped {} vars to {}", iCount, sPath).c_str(), Vars::Menu::Theme::Accent.Value);
+	})
 	AddCommand("svarog_help",
 	{
 		SDK::Output("SvarogOrigin",
-			"Commands: menu, unload, setcvar, getcvar, queue, clear_chat, svarog_info, svarog_save, svarog_load, svarog_help",
+			"Commands: menu, unload, setcvar, getcvar, queue, clear_chat, svarog_info, svarog_save, svarog_load, svarog_dump, svarog_help",
 			Vars::Menu::Theme::Accent.Value);
 	})
 	AddCommand("svarog_save",
