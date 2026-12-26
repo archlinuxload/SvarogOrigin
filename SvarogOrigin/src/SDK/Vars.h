@@ -195,7 +195,7 @@ NAMESPACE_BEGIN(Vars)
 			CVar(Background, "Background color", Color_t(15, 17, 23, 250), VISUAL);
 			CVar(Active, "Active color", Color_t(240, 240, 245, 255), VISUAL);
 			CVar(Inactive, "Inactive color", Color_t(128, 133, 148, 255), VISUAL);
-			CVar(Rainbow, "Rainbow theme", true, VISUAL);
+			CVar(Rainbow, "Rainbow theme", false, VISUAL);
 			CVar(RainbowSpeed, "Rainbow speed", 0.35f, VISUAL | SLIDER_MIN | SLIDER_PRECISION, 0.05f, 2.f, 0.05f);
 			CVar(RainbowStretch, "Rainbow stretch", 1.f, VISUAL | SLIDER_MIN | SLIDER_PRECISION, 0.25f, 3.f, 0.05f);
 			CVar(RainbowText, "Rainbow text", true, VISUAL);
@@ -523,6 +523,7 @@ NAMESPACE_BEGIN(Vars)
 
 	NAMESPACE_BEGIN(ESP)
 		CVarValues(ActiveGroups, "Active groups", int(0b11111111111111111111111111111111), VISUAL | DROPDOWN_MULTI | DROPDOWN_NOSANITIZATION, nullptr);
+		CVar(TargetSelect, "Click to target", true, VISUAL);
 	NAMESPACE_END(ESP)
 
 	NAMESPACE_BEGIN(Visuals)
@@ -548,6 +549,8 @@ NAMESPACE_BEGIN(Vars)
 			CVar(Distance, "Thirdperson distance", 150.f, VISUAL | SLIDER_PRECISION, 0.f, 400.f, 10.f);
 			CVar(Right, "Thirdperson right", 0.f, VISUAL | SLIDER_PRECISION, -100.f, 100.f, 5.f);
 			CVar(Up, "Thirdperson up", 0.f, VISUAL | SLIDER_PRECISION, -100.f, 100.f, 5.f);
+			CVar(CameraSmooth, "Camera smoothing", 0.35f, VISUAL | SLIDER_MIN | SLIDER_PRECISION, 0.f, 0.95f, 0.05f);
+			CVar(CameraSensitivity, "Camera sensitivity", 1.f, VISUAL | SLIDER_MIN | SLIDER_PRECISION, 0.25f, 3.f, 0.05f);
 
 			CVar(Scale, "Thirdperson scales", true, NOSAVE | DEBUGVAR);
 			CVar(Collide, "Thirdperson collides", true, NOSAVE | DEBUGVAR);
@@ -715,6 +718,8 @@ NAMESPACE_BEGIN(Vars)
 			CVar(AutoStrafeTurnScale, VA_LIST("Turn scale", "Auto strafe turn scale"), 0.5f, SLIDER_CLAMP | SLIDER_PRECISION, 0.f, 1.f, 0.1f);
 			CVar(AutoStrafeMaxDelta, VA_LIST("Max delta", "Auto strafe max delta"), 180.f, SLIDER_CLAMP | SLIDER_PRECISION, 0.f, 180.f, 5.f);
 			CVar(Bunnyhop, "Bunnyhop", false);
+			CVar(TargetStrafe, "Target strafe", false);
+			CVar(TargetStrafeSpeed, "Target strafe speed", 1.f, VISUAL | SLIDER_MIN | SLIDER_PRECISION, 0.25f, 2.f, 0.05f);
 			CVar(EdgeJump, "Edge jump", false);
 			CVar(AutoJumpbug, "Auto jumpbug", false);
 			CVar(BreakJump, "Break jump", false);

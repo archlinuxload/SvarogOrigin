@@ -38,6 +38,7 @@ void CMenu::DrawMenu()
 		const float flSubBar = H::Draw.Scale(44);
 		const float flBorder = H::Draw.Scale(0.5f) - 0.5f;
 		const float flRound = H::Draw.Scale(20);
+		const float flFooter = H::Draw.Scale(26);
 		const bool bRainbow = Vars::Menu::Theme::Rainbow.Value;
 
 		static int iTab = 0, iAimbotTab = 0, iVisualsTab = 0, iLogsTab = 0, iSettingsTab = 0;
@@ -209,7 +210,7 @@ void CMenu::DrawMenu()
 
 		/* bowl-shaped inner tray */
 		const ImVec2 vTrayMin = vDrawPos + ImVec2(H::Draw.Scale(8), flHeader + flSubBar);
-		const ImVec2 vTrayMax = vDrawPos + vWindowSize - ImVec2(H::Draw.Scale(8), H::Draw.Scale(8));
+		const ImVec2 vTrayMax = vDrawPos + ImVec2(vWindowSize.x - H::Draw.Scale(8), vWindowSize.y - flFooter - H::Draw.Scale(4));
 		pDrawList->AddRectFilled(vTrayMin, vTrayMax, F::Render.Background0p5, H::Draw.Scale(14));
 		pDrawList->AddRect(vTrayMin + ImVec2(flBorder, flBorder), vTrayMax - ImVec2(flBorder, flBorder), F::Render.Background2, H::Draw.Scale(14), 0, H::Draw.Scale());
 
@@ -217,7 +218,7 @@ void CMenu::DrawMenu()
 		SetCursorPos({ H::Draw.Scale(12), flHeader + flSubBar + H::Draw.Scale(4) });
 		PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0);
 		PushStyleVar(ImGuiStyleVar_WindowPadding, { H::Draw.Scale(12), H::Draw.Scale(10) });
-		if (BeginChild("Page", { vWindowSize.x - H::Draw.Scale(16), vWindowSize.y - flHeader - flSubBar - H::Draw.Scale(12) }, ImGuiChildFlags_AlwaysUseWindowPadding))
+		if (BeginChild("Page", { vWindowSize.x - H::Draw.Scale(16), vWindowSize.y - flHeader - flSubBar - flFooter - H::Draw.Scale(12) }, ImGuiChildFlags_AlwaysUseWindowPadding))
 		{
 			if (!bSearch)
 			{
@@ -235,6 +236,24 @@ void CMenu::DrawMenu()
 				MenuSearch(sSearch);
 		} EndChild();
 		PopStyleVar(2);
+
+		/* user info footer */
+		{
+			const float flFootY = vDrawPos.y + vWindowSize.y - flFooter;
+			pDrawList->AddRectFilled({ vDrawPos.x + H::Draw.Scale(12), flFootY },
+				{ vDrawPos.x + vWindowSize.x - H::Draw.Scale(12), flFootY + H::Draw.Scale(1) }, F::Render.Background2);
+			pDrawList->AddCircleFilled({ vDrawPos.x + H::Draw.Scale(20), flFootY + flFooter * 0.5f },
+				H::Draw.Scale(3), F::Render.Accent);
+
+			const std::string sCheat = !Vars::Menu::CheatTitle.Value.empty() ? Vars::Menu::CheatTitle.Value : "SvarogOrigin";
+			const std::string sInfo = std::format("{} {}   ·   {}   ·   {}", sCheat, SVAROG_VERSION, SvarogUser::GetName(), SvarogUser::GetTimeString());
+			SetCursorPos({ H::Draw.Scale(30), flFootY + (flFooter - H::Draw.Scale(14)) * 0.5f });
+			PushStyleColor(ImGuiCol_Text, F::Render.Inactive.Value);
+			PushFont(F::Render.FontSmall);
+			TextUnformatted(sInfo.c_str());
+			PopFont();
+			PopStyleColor();
+		}
 
 		End();
 	}
@@ -1038,7 +1057,13 @@ void CMenu::MenuVisuals(int iTab)
 			/* Column 1 */
 			TableNextColumn();
 			{
-				if (Section("Color", 8))
+				if (Section("Target", 8))
+				{
+					FToggle(Vars::ESP::TargetSelect, FToggleEnum::Left);
+					if (FButton("Clear target", FButtonEnum::Right | FButtonEnum::SameLine))
+						G::SelectedTarget = 0;
+				} EndSection();
+				if (Section("Color"))
 				{
 					FColorPicker("Group color", &tGroup.m_tColor, FColorPickerEnum::Left);
 					FToggle("Tags override color", &tGroup.m_bTagsOverrideColor, FToggleEnum::Right);
@@ -1243,6 +1268,8 @@ void CMenu::MenuVisuals(int iTab)
 					FSlider(Vars::Visuals::Thirdperson::Distance);
 					FSlider(Vars::Visuals::Thirdperson::Right);
 					FSlider(Vars::Visuals::Thirdperson::Up);
+					FSlider(Vars::Visuals::Thirdperson::CameraSmooth, FSliderEnum::Left);
+					FSlider(Vars::Visuals::Thirdperson::CameraSensitivity, FSliderEnum::Right);
 				} EndSection();
 				if (Vars::Debug::Options.Value)
 				{
@@ -1454,6 +1481,12 @@ void CMenu::MenuMisc(int iTab)
 					PopTransparent();
 					FToggle(Vars::Misc::Movement::Bunnyhop, FToggleEnum::Left);
 					FToggle(Vars::Misc::Movement::EdgeJump, FToggleEnum::Right);
+					FToggle(Vars::Misc::Movement::TargetStrafe, FToggleEnum::Left);
+					PushTransparent(!Vars::Misc::Movement::TargetStrafe.Value);
+					{
+						FSlider(Vars::Misc::Movement::TargetStrafeSpeed, FSliderEnum::Right);
+					}
+					PopTransparent();
 					FToggle(Vars::Misc::Movement::AutoJumpbug, FToggleEnum::Left); // this is unreliable without setups, do not depend on it!
 					FToggle(Vars::Misc::Movement::BreakJump, FToggleEnum::Right);
 					FToggle(Vars::Misc::Movement::AutoRocketJump, FToggleEnum::Left);

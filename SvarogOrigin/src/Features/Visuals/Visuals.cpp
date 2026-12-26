@@ -569,8 +569,47 @@ void CVisuals::ThirdPerson(CTFPlayer* pLocal, CViewSetup* pView)
 	static auto cam_ideallag = H::ConVars.FindVar("cam_ideallag");
 	cam_ideallag->SetValue(0.f);
 
+	static bool bCamInit = false;
+	if (!I::Input->CAM_IsThirdPerson())
+		bCamInit = false;
+
 	if (I::Input->CAM_IsThirdPerson())
-	{	// thirdperson offset
+	{
+		/* smooth thirdperson camera with its own sensitivity; 0 smoothing = snappy */
+		static Vec3 vCamAngles = {}, vLastViewAngles = {};
+		const Vec3 vViewAngles = I::EngineClient->GetViewAngles();
+		if (!bCamInit)
+		{
+			vCamAngles = pView->angles;
+			vLastViewAngles = vViewAngles;
+			bCamInit = true;
+		}
+		else
+		{
+			const float flSens = std::clamp(Vars::Visuals::Thirdperson::CameraSensitivity.Value, 0.25f, 3.f);
+			vCamAngles.x = Math::NormalizeAngle(vCamAngles.x + Math::NormalizeAngle(vViewAngles.x - vLastViewAngles.x) * flSens);
+			vCamAngles.y = Math::NormalizeAngle(vCamAngles.y + Math::NormalizeAngle(vViewAngles.y - vLastViewAngles.y) * flSens);
+			vLastViewAngles = vViewAngles;
+
+			const float flSmooth = std::clamp(Vars::Visuals::Thirdperson::CameraSmooth.Value, 0.f, 0.95f);
+			if (flSmooth > 0.f)
+			{
+				const float flFrame = std::clamp(I::GlobalVars->frametime * 60.f, 0.25f, 3.f);
+				const float flAlpha = 1.f - std::pow(flSmooth, flFrame);
+				vCamAngles.x += Math::NormalizeAngle(pView->angles.x - vCamAngles.x) * flAlpha;
+				vCamAngles.y += Math::NormalizeAngle(pView->angles.y - vCamAngles.y) * flAlpha;
+			}
+			else
+			{
+				vCamAngles.x = pView->angles.x;
+				vCamAngles.y = pView->angles.y;
+			}
+			vCamAngles.x = std::clamp(Math::NormalizeAngle(vCamAngles.x), -89.f, 89.f);
+			pView->angles.x = vCamAngles.x;
+			pView->angles.y = vCamAngles.y;
+		}
+
+		// thirdperson offset
 		Vec3 vForward, vRight, vUp; Math::AngleVectors(pView->angles, &vForward, &vRight, &vUp);
 
 		Vec3 vOffset;

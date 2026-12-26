@@ -22,6 +22,7 @@ namespace SvarogUser
 	std::string GetName();
 	std::string GetAccountAge();
 	std::string GetSteamID();
+	std::string GetTimeString();
 }
 
 class CCore

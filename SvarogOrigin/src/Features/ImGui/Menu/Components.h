@@ -1358,41 +1358,42 @@ namespace ImGui
 		ImVec2 vOriginalPos = GetCursorPos();
 		DebugShift({ 0, GetStyle().WindowPadding.y });
 
-		bool bEnabled = !Disabled && !Transparent;
-		ImColor tFill = bEnabled ? F::Render.Accent : F::Render.Background1p5;
-		ImColor tText = bEnabled ? F::Render.Background0 : F::Render.Inactive;
-		if (bEnabled)
-			tText.Value.w = 1.f;
-		ImVec2 vDrawPos = GetCursorPos() + GetDrawPos();
-		bool bClicked = IsMouseDown(ImGuiMouseButton_Left);
-		bool bWithin = bEnabled && (IsWindowHovered() || bClicked) && IsMouseWithin(vDrawPos.x, vDrawPos.y, vSize.x, vSize.y);
-		float flRounding = H::Draw.Scale(8);
+		const bool bEnabled = !Disabled && !Transparent;
+		ImDrawList* pDrawList = GetWindowDrawList();
+		const ImVec2 vMin = GetCursorPos() + GetDrawPos();
+		const ImVec2 vMax = vMin + vSize;
+		const bool bClicked = IsMouseDown(ImGuiMouseButton_Left);
+		const bool bWithin = bEnabled && (IsWindowHovered() || bClicked) && IsMouseWithin(vMin.x, vMin.y, vSize.x, vSize.y);
+		const float flRounding = H::Draw.Scale(7);
 
-		if (bWithin && !bClicked)
-		{
-			ImColor tGlow = F::Render.Accent;
-			tGlow.Value.w *= 0.24f;
-			GetWindowDrawList()->AddRectFilled(vDrawPos - ImVec2(H::Draw.Scale(2), H::Draw.Scale(2)), vDrawPos + vSize + ImVec2(H::Draw.Scale(2), H::Draw.Scale(2)), tGlow, flRounding + H::Draw.Scale(2));
-		}
-
-		if (bEnabled && Vars::Menu::Theme::Rainbow.Value)
-			FRainbowBar(GetWindowDrawList(), vDrawPos, vDrawPos + vSize, 0.88f, 0.f, flRounding);
-		else
-			GetWindowDrawList()->AddRectFilled(vDrawPos, vDrawPos + vSize, tFill, flRounding);
+		/* crafted understated button: matte body, thin rim, small accent notch */
+		pDrawList->AddRectFilled(vMin, vMax, bEnabled ? F::Render.Background1p5 : F::Render.Background1, flRounding);
 		if (bWithin)
 		{
-			ImColor tOverlay = bClicked ? ImColor(0.f, 0.f, 0.f, 0.14f) : ImColor(1.f, 1.f, 1.f, 0.12f);
-			GetWindowDrawList()->AddRectFilled(vDrawPos, vDrawPos + vSize, tOverlay, flRounding);
+			ImColor tTint = F::Render.Accent;
+			tTint.Value.w = bClicked ? 0.18f : 0.10f;
+			pDrawList->AddRectFilled(vMin, vMax, tTint, flRounding);
 		}
-		if (bEnabled)
-		{
-			ImColor tHighlight = F::Render.Active;
-			tHighlight.Value.w = 0.22f;
-			GetWindowDrawList()->AddRectFilled(vDrawPos + ImVec2(flRounding, H::Draw.Scale(1)), vDrawPos + ImVec2(vSize.x - flRounding, H::Draw.Scale(2)), tHighlight);
-		}
-		else
-			GetWindowDrawList()->AddRect(vDrawPos + ImVec2(H::Draw.Scale(0.5f), H::Draw.Scale(0.5f)), vDrawPos + vSize - ImVec2(H::Draw.Scale(0.5f), H::Draw.Scale(0.5f)), F::Render.Background2, flRounding, 0, H::Draw.Scale());
 
+		ImColor tSheen = F::Render.Active;
+		tSheen.Value.w = 0.08f;
+		pDrawList->AddRectFilled(vMin + ImVec2(flRounding, H::Draw.Scale(1)),
+			vMax - ImVec2(flRounding, vSize.y - H::Draw.Scale(2)), tSheen);
+
+		const ImVec2 vNotchMin = { vMin.x + H::Draw.Scale(6), vMin.y + H::Draw.Scale(7) };
+		const ImVec2 vNotchMax = { vMin.x + H::Draw.Scale(9), vMax.y - H::Draw.Scale(7) };
+		if (bEnabled && Vars::Menu::Theme::Rainbow.Value)
+			FRainbowBar(pDrawList, vNotchMin, vNotchMax, 0.85f, 0.f, H::Draw.Scale(1.5f));
+		else if (bEnabled)
+			pDrawList->AddRectFilled(vNotchMin, vNotchMax, F::Render.Accent, H::Draw.Scale(1.5f));
+
+		ImColor tBorder = bEnabled ? F::Render.Accent : F::Render.Background2;
+		tBorder.Value.w = bEnabled ? (bWithin ? 0.65f : 0.28f) : 0.8f;
+		pDrawList->AddRect(vMin + ImVec2(H::Draw.Scale(0.5f), H::Draw.Scale(0.5f)),
+			vMax - ImVec2(H::Draw.Scale(0.5f), H::Draw.Scale(0.5f)), tBorder, flRounding, 0, H::Draw.Scale());
+
+		ImColor tText = !bEnabled ? F::Render.Inactive : bWithin ? F::Render.Accent : F::Render.Active;
+		tText.Value.w = 1.f;
 		PushStyleColor(ImGuiCol_Text, tText.Value);
 		bool bReturn = Button(sLabel, vSize);
 		PopStyleColor();

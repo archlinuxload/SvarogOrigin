@@ -5,6 +5,7 @@
 #include "../../Spectate/Spectate.h"
 #include "../../Simulation/MovementSimulation/MovementSimulation.h"
 #include "../../Simulation/ProjectileSimulation/ProjectileSimulation.h"
+#include "../../ImGui/Menu/Menu.h"
 
 static inline void StorePlayer(CTFPlayer* pPlayer, CTFPlayer* pLocal, Group_t* pGroup, std::unordered_map<CBaseEntity*, PlayerCache_t>& mCache)
 {
@@ -757,8 +758,28 @@ void CESP::Draw()
 
 void CESP::DrawPlayers()
 {
+	static bool s_bLastLeft = false, s_bLastRight = false;
+	const bool bLeft = (GetAsyncKeyState(VK_LBUTTON) & 0x8000) != 0;
+	const bool bRight = (GetAsyncKeyState(VK_RBUTTON) & 0x8000) != 0;
+	const bool bClickEnabled = Vars::ESP::TargetSelect.Value && !F::Menu.m_bIsOpen();
+	POINT tCursor = {};
+	if (bClickEnabled)
+		GetCursorPos(&tCursor);
+	if (bClickEnabled && bRight && !s_bLastRight)
+		G::SelectedTarget = 0;
+	if (G::SelectedTarget)
+	{
+		auto pSelected = I::ClientEntityList->GetClientEntity(G::SelectedTarget);
+		if (!pSelected || pSelected->IsDormant() || pSelected->GetClassID() != ETFClassID::CTFPlayer
+			|| !pSelected->As<CTFPlayer>()->IsAlive() || !Vars::ESP::TargetSelect.Value)
+			G::SelectedTarget = 0;
+	}
+
 	if (m_mPlayerCache.empty())
+	{
+		s_bLastLeft = bLeft, s_bLastRight = bRight;
 		return;
+	}
 
 	const auto& fFont = H::Fonts.GetFont(FONT_ESP);
 	const int nTall = fFont.m_nTall + H::Draw.Scale(2);
@@ -772,11 +793,24 @@ void CESP::DrawPlayers()
 		int t = y - H::Draw.Scale(5), b = y + h + H::Draw.Scale(5);
 		int lOffset = 0, rOffset = 0, bOffset = 0, tOffset = 0;
 		I::MatSystemSurface->DrawSetAlphaMultiplier(tCache.m_flAlpha);
-		
+
+		const bool bHovered = bClickEnabled
+			&& tCursor.x >= l && tCursor.x <= r && tCursor.y >= t && tCursor.y <= b;
+		const bool bSelected = pEntity->entindex() == G::SelectedTarget;
+		if (bHovered && bLeft && !s_bLastLeft)
+			G::SelectedTarget = pEntity->entindex();
+
 		if (tCache.m_bBoxFill)
 			H::Draw.FillRect(x, y, w, h, tCache.m_tColor.Alpha(45));
 		if (tCache.m_bBox)
 			H::Draw.LineRectOutline(x, y, w, h, tCache.m_tColor, { 0, 0, 0, 255 });
+		if (bSelected || bHovered)
+		{
+			const Color_t tMark = bSelected ? Color_t(255, 210, 90, 255) : Color_t(255, 255, 255, 170);
+			H::Draw.LineRectOutline(l, t, r - l, b - t, tMark, { 0, 0, 0, 255 });
+			if (bSelected)
+				H::Draw.StringOutlined(fFont, m, t - nTall - tOffset, tMark, { 0, 0, 0, 255 }, ALIGN_BOTTOM, "[TARGET]");
+		}
 
 		if (tCache.m_bBones)
 		{
@@ -888,6 +922,7 @@ void CESP::DrawPlayers()
 	}
 
 	I::MatSystemSurface->DrawSetAlphaMultiplier(1.f);
+	s_bLastLeft = bLeft, s_bLastRight = bRight;
 }
 
 void CESP::DrawBuildings()

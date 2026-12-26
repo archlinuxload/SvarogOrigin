@@ -245,26 +245,39 @@ void CRender::DrawLoading()
 		pDrawList->AddCircleFilled({ flCx, flGlowY }, flRadius, fCol(tAccent.x, tAccent.y, tAccent.z, flAlpha), 64);
 	}
 
-	/* title */
+	/* title: ORIGIN in Czech flag colors (white / red with blue hoist triangle) */
 	const char* sTitle = !Vars::Menu::CheatTitle.Value.empty() ? Vars::Menu::CheatTitle.Value.c_str() : "SvarogOrigin";
+	const char* sOrigin = "ORIGIN";
 	ImFont* pTitleFont = FontTitle ? FontTitle : GetFont();
-	const float flTitlePx = 44.f * flScale;
-	const ImVec2 vTitleSize = pTitleFont->CalcTextSizeA(flTitlePx, FLT_MAX, 0.f, sTitle);
+	const float flTitlePx = 52.f * flScale;
+	const ImVec2 vTitleSize = pTitleFont->CalcTextSizeA(flTitlePx, FLT_MAX, 0.f, sOrigin);
 	const float flTitleEntry = fEaseOutCubic((flElapsed - 0.18f) / 0.85f);
 	const float flTitleAlpha = flTitleEntry * flBgAlpha;
 	const float flTitleY = flCy - 142.f * flScale + (1.f - flTitleEntry) * 22.f * flScale;
 	const ImVec2 vTitlePos = { flCx - vTitleSize.x * 0.5f, flTitleY };
 
-	if (Vars::Menu::Theme::Rainbow.Value)
-	{
-		FRainbowText(pDrawList, sTitle, pTitleFont, flTitlePx, vTitlePos, flTitleAlpha);
-	}
-	else
-	{
-		for (const ImVec2& vOffset : { ImVec2(-2.f, 0.f), ImVec2(2.f, 0.f), ImVec2(0.f, -2.f), ImVec2(0.f, 2.f) })
-			pDrawList->AddText(pTitleFont, flTitlePx, vTitlePos + vOffset * flScale, fCol(tAccent.x, tAccent.y, tAccent.z, 0.16f * flTitleAlpha), sTitle);
-		pDrawList->AddText(pTitleFont, flTitlePx, vTitlePos, fCol(0.95f, 0.96f, 0.985f, flTitleAlpha), sTitle);
-	}
+	/* subtle shadow for depth */
+	for (const ImVec2& vOffset : { ImVec2(-2.f, 2.f), ImVec2(2.f, 2.f), ImVec2(0.f, 3.f) })
+		pDrawList->AddText(pTitleFont, flTitlePx, vTitlePos + vOffset * flScale, fCol(0.f, 0.f, 0.f, 0.45f * flTitleAlpha), sOrigin);
+
+	/* blue hoist wedge */
+	pDrawList->AddTriangleFilled(
+		vTitlePos,
+		{ vTitlePos.x + flTitlePx * 0.62f, vTitlePos.y + vTitleSize.y * 0.5f },
+		{ vTitlePos.x, vTitlePos.y + vTitleSize.y },
+		fCol(0.067f, 0.271f, 0.494f, flTitleAlpha));
+
+	/* white upper half */
+	pDrawList->PushClipRect({ vTitlePos.x, vTitlePos.y },
+		{ vTitlePos.x + vTitleSize.x + 4.f, vTitlePos.y + vTitleSize.y * 0.5f }, true);
+	pDrawList->AddText(pTitleFont, flTitlePx, vTitlePos, fCol(0.98f, 0.98f, 0.985f, flTitleAlpha), sOrigin);
+	pDrawList->PopClipRect();
+
+	/* red lower half */
+	pDrawList->PushClipRect({ vTitlePos.x, vTitlePos.y + vTitleSize.y * 0.5f },
+		{ vTitlePos.x + vTitleSize.x + 4.f, vTitlePos.y + vTitleSize.y + 4.f }, true);
+	pDrawList->AddText(pTitleFont, flTitlePx, vTitlePos, fCol(0.843f, 0.078f, 0.102f, flTitleAlpha), sOrigin);
+	pDrawList->PopClipRect();
 
 	/* version pill above title */
 	{
@@ -376,7 +389,8 @@ void CRender::DrawLoading()
 	{
 		ImFont* pInfoFont = FontRegular ? FontRegular : GetFont();
 		const float flPx = 14.f * flScale;
-		const std::string sInfo = std::format("{}   ·   Steam age: {}", SvarogUser::GetName(), SvarogUser::GetAccountAge());
+		const std::string sInfo = std::format("{} {}   ·   {}   ·   {}   ·   Steam age: {}",
+			sTitle, SVAROG_VERSION, SvarogUser::GetName(), SvarogUser::GetTimeString(), SvarogUser::GetAccountAge());
 		const ImVec2 vInfoSize = pInfoFont->CalcTextSizeA(flPx, FLT_MAX, 0.f, sInfo.c_str());
 		const float flPillW = vInfoSize.x + 32.f * flScale;
 		const float flPillH = 30.f * flScale;

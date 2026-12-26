@@ -102,6 +102,7 @@ namespace G
 
 	inline AimTarget_t AimTarget = {};
 	inline AimPoint_t AimPoint = {};
+	inline int SelectedTarget = 0;
 
 	inline bool SilentAngles = false;
 	inline bool PSilentAngles = false;

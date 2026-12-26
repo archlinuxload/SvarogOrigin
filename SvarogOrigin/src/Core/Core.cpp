@@ -420,6 +420,16 @@ namespace SvarogUser
 		std::lock_guard tLock(s_Mutex);
 		return s_SteamID;
 	}
+
+	std::string GetTimeString()
+	{
+		const std::time_t tNow = std::time(nullptr);
+		std::tm tLocal = {};
+		localtime_s(&tLocal, &tNow);
+		char sBuffer[16] = {};
+		std::strftime(sBuffer, sizeof(sBuffer), "%H:%M:%S", &tLocal);
+		return sBuffer;
+	}
 }
 
 void CCore::Load()
