@@ -78,6 +78,11 @@ static std::unordered_map<uint32_t, CommandCallback> s_mCommands = {
 	{
 		F::Menu.ToggleOpen();
 	})
+	AddCommand("svarog_info",
+	{
+		SDK::Output(std::format("SvarogOrigin | Steam: {} | Steam age: {} | Uptime: {:.0f}s",
+			SvarogUser::GetName(), SvarogUser::GetAccountAge(), GetTickCount64() / 1000.f).c_str(), Vars::Menu::Theme::Accent.Value);
+	})
 	AddCommand("unload",
 	{
 		F::Menu.SetOpen(false, false);
