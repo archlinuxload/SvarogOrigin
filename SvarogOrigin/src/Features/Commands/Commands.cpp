@@ -2,6 +2,7 @@
 
 #include "../../Core/Core.h"
 #include "../ImGui/Menu/Menu.h"
+#include "../Configs/Configs.h"
 #include <utility>
 #include <boost/algorithm/string/replace.hpp>
 
@@ -82,6 +83,26 @@ static std::unordered_map<uint32_t, CommandCallback> s_mCommands = {
 	{
 		SDK::Output("svarog_info", std::format("SvarogOrigin | Steam: {} | Steam age: {} | Uptime: {:.0f}s",
 			SvarogUser::GetName(), SvarogUser::GetAccountAge(), GetTickCount64() / 1000.f).c_str(), Vars::Menu::Theme::Accent.Value);
+	})
+	AddCommand("svarog_help",
+	{
+		SDK::Output("SvarogOrigin",
+			"Commands: menu, unload, setcvar, getcvar, queue, clear_chat, svarog_info, svarog_save, svarog_load, svarog_help",
+			Vars::Menu::Theme::Accent.Value);
+	})
+	AddCommand("svarog_save",
+	{
+		const std::string sName = vArgs.empty() ? F::Configs.m_sCurrentConfig : vArgs.front();
+		F::Configs.SaveConfig(sName, true);
+	})
+	AddCommand("svarog_load",
+	{
+		if (vArgs.empty())
+		{
+			SDK::Output("Usage:\n\tsvarog_load <config>");
+			return;
+		}
+		F::Configs.LoadConfig(vArgs.front(), true);
 	})
 	AddCommand("unload",
 	{
