@@ -86,7 +86,7 @@ static std::unordered_map<uint32_t, CommandCallback> s_mCommands = {
 	})
 	AddCommand("svarog_dump",
 	{
-		const std::string sPath = S::FolderPath() + "\\vars_dump.txt";
+		const std::string sPath = F::Configs.m_sCorePath + "vars_dump.txt";
 		std::ofstream f(sPath);
 		if (!f)
 		{
@@ -96,7 +96,7 @@ static std::unordered_map<uint32_t, CommandCallback> s_mCommands = {
 		int iCount = 0;
 		for (auto pBase : G::Vars)
 		{
-			if (auto p = pBase->As<bool>()) f << pBase->Name() << " = " << (*p ? "true" : "false") << "\n";
+			if (auto p = pBase->As<bool>()) f << pBase->Name() << " = " << (p->Value ? "true" : "false") << "\n";
 			else if (auto p = pBase->As<int>()) f << pBase->Name() << " = " << p->Value << "\n";
 			else if (auto p = pBase->As<float>()) f << pBase->Name() << " = " << p->Value << "\n";
 			else if (auto p = pBase->As<std::string>()) f << pBase->Name() << " = " << p->Value << "\n";
