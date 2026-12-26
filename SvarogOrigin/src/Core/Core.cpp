@@ -285,7 +285,7 @@ namespace SvarogUser
 			HINTERNET hSession = WinHttpOpen(L"SvarogOrigin/1.0", WINHTTP_ACCESS_TYPE_DEFAULT_PROXY, WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
 			if (hSession)
 			{
-				WinHttpSetTimeouts(hSession, 2000, 2000, 2000, 2000);
+				WinHttpSetTimeouts(hSession, 1500, 1500, 1500, 1500);
 				HINTERNET hConnect = WinHttpConnect(hSession, L"steamcommunity.com", INTERNET_DEFAULT_HTTPS_PORT, 0);
 				if (hConnect)
 				{
@@ -379,7 +379,7 @@ namespace SvarogUser
 		}
 		if (hThread)
 		{
-			WaitForSingleObject(hThread, 7000);
+			WaitForSingleObject(hThread, 4000);
 			CloseHandle(hThread);
 		}
 	}

@@ -136,6 +136,8 @@ void CMisc::AutoStrafe(CTFPlayer* pLocal, CUserCmd* pCmd)
 	case Vars::Misc::Movement::AutoStrafeEnum::Legit:
 	{
 		static auto cl_sidespeed = H::ConVars.FindVar("cl_sidespeed");
+		if (!cl_sidespeed)
+			break;
 		const float flSideSpeed = cl_sidespeed->GetFloat();
 
 		if (pCmd->mousedx)
@@ -149,6 +151,9 @@ void CMisc::AutoStrafe(CTFPlayer* pLocal, CUserCmd* pCmd)
 	{
 		// credits: KGB
 		if (!(pCmd->buttons & (IN_FORWARD | IN_BACK | IN_MOVELEFT | IN_MOVERIGHT)))
+			break;
+
+		if (pLocal->m_vecVelocity().Length2D() < 5.f)
 			break;
 
 		float flForward = pCmd->forwardmove, flSide = pCmd->sidemove;
