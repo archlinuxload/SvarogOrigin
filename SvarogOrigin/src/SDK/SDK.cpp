@@ -12,20 +12,31 @@ MAKE_SIGNATURE(IHasGenericMeter_GetMeterMultiplier, "client.dll", "F3 0F 10 81 ?
 
 static BOOL CALLBACK TeamFortressWindow(HWND hWindow, LPARAM lParam)
 {
-	DWORD iProcess1 = GetCurrentProcessId();
-	DWORD iProcess2; GetWindowThreadProcessId(hWindow, &iProcess2);
-	if (iProcess1 != iProcess2)
+	DWORD iProcess2 = 0; GetWindowThreadProcessId(hWindow, &iProcess2);
+	if (GetCurrentProcessId() != iProcess2)
 		return TRUE;
 
-	char sWindowTitle[64];
-	GetWindowText(hWindow, sWindowTitle, sizeof(sWindowTitle));
+	// Класс окна Source-движка не зависит от рендера (-d3d9 / -d3d11 / -vulkan)
+	// и от точного заголовка окна.
+	char sClass[64] = {};
+	GetClassNameA(hWindow, sClass, sizeof(sClass));
+	if (std::strcmp(sClass, "Valve001") == 0)
+	{
+		*reinterpret_cast<HWND*>(lParam) = hWindow;
+		return FALSE;
+	}
+
+	char sWindowTitle[128] = {};
+	GetWindowTextA(hWindow, sWindowTitle, sizeof(sWindowTitle));
 	switch (FNV1A::Hash32(sWindowTitle))
 	{
 	case FNV1A::Hash32Const("Team Fortress 2 - Direct3D 9 - 64 Bit"):
 	case FNV1A::Hash32Const("Team Fortress 2 - Vulkan - 64 Bit"):
+	case FNV1A::Hash32Const("Team Fortress 2 - Direct3D 11 - 64 Bit"):
 		break;
 	default:
-		return TRUE;
+		if (!std::strstr(sWindowTitle, "Team Fortress 2"))
+			return TRUE;
 	}
 
 	*reinterpret_cast<HWND*>(lParam) = hWindow;
