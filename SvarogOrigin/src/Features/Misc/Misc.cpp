@@ -17,6 +17,8 @@ void CMisc::RunPre(CTFPlayer* pLocal, CUserCmd* pCmd)
 		|| pLocal->IsTaunting() || pLocal->InCond(TF_COND_SHIELD_CHARGE))
 		return;
 
+	AutoUber(pLocal, pCmd);
+	AutoScope(pLocal, pCmd);
 	AutoJump(pLocal, pCmd);
 	EdgeJump(pLocal, pCmd);
 	if (pLocal->InCond(TF_COND_HALLOWEEN_KART))
@@ -25,8 +27,7 @@ void CMisc::RunPre(CTFPlayer* pLocal, CUserCmd* pCmd)
 	AutoJumpbug(pLocal, pCmd);
 	AutoFaNJump(pLocal, pCmd);
 	AutoRevJump(pLocal, pCmd);
-	TargetStrafe(pLocal, pCmd);
-	AutoStrafe(pLocal, pCmd, Vars::Misc::Movement::TargetStrafe.Value && GetStrafeTarget(pLocal) != nullptr);
+	AutoStrafe(pLocal, pCmd);
 	AutoPeek(pLocal, pCmd);
 	MovementLock(pLocal, pCmd);
 	BreakJump(pLocal, pCmd);
@@ -52,8 +53,7 @@ void CMisc::RunPost(CTFPlayer* pLocal, CUserCmd* pCmd)
 
 void CMisc::AutoJump(CTFPlayer* pLocal, CUserCmd* pCmd)
 {
-	const bool bTargetHop = Vars::Misc::Movement::TargetStrafe.Value && GetStrafeTarget(pLocal);
-	if (!Vars::Misc::Movement::Bunnyhop.Value && !bTargetHop)
+	if (!Vars::Misc::Movement::Bunnyhop.Value)
 		return;
 
 	if (auto pWeapon = H::Entities.GetWeapon(); pWeapon && pWeapon->GetWeaponID() == TF_WEAPON_GRAPPLINGHOOK && pWeapon->As<CTFGrapplingHook>()->m_hProjectile())
@@ -72,7 +72,7 @@ void CMisc::AutoJump(CTFPlayer* pLocal, CUserCmd* pCmd)
 	bool bManual = bAllow && (bPressed || bParachute && I::GlobalVars->curtime < flLastAttempt + 0.1f);
 	if (bPressed && !bCurrValid)
 		flLastAttempt = I::GlobalVars->curtime;
-	if (bManual || bTargetHop && pLocal->m_hGroundEntity() && !pLocal->IsDucking())
+	if (bManual)
 		pCmd->buttons |= IN_JUMP;
 
 	F::AntiCheatCompatibility.BunnyHop(pCmd, bCurrValid, bLastValid);
@@ -128,79 +128,61 @@ void CMisc::AutoRevJump(CTFPlayer* pLocal, CUserCmd* pCmd)
 	pCmd->buttons |= IN_JUMP;
 }
 
-CTFPlayer* CMisc::GetStrafeTarget(CTFPlayer* pLocal)
+void CMisc::AutoUber(CTFPlayer* pLocal, CUserCmd* pCmd)
 {
-	int iIndex = 0;
-	if (Vars::ESP::TargetSelect.Value && G::SelectedTarget)
-		iIndex = G::SelectedTarget;
-	else if (G::AimTarget.m_iEntIndex)
-		iIndex = G::AimTarget.m_iEntIndex;
-	if (!iIndex)
-		return nullptr;
-
-	auto pEnt = I::ClientEntityList->GetClientEntity(iIndex);
-	if (!pEnt)
-		return nullptr;
-	auto pTarget = pEnt->As<CTFPlayer>();
-	if (!pTarget || pTarget == pLocal || pTarget->IsDormant() || !pTarget->IsAlive() || pTarget->IsAGhost()
-		|| !SDK::FriendlyFire() && pLocal->m_iTeamNum() == pTarget->m_iTeamNum())
-		return nullptr;
-
-	return pTarget;
-}
-
-void CMisc::TargetStrafe(CTFPlayer* pLocal, CUserCmd* pCmd)
-{
-	if (!Vars::Misc::Movement::TargetStrafe.Value)
+	if (!Vars::Misc::Automation::AutoUber.Value)
 		return;
 
-	CTFPlayer* pTarget = GetStrafeTarget(pLocal);
-	if (!pTarget)
+	auto pWeapon = H::Entities.GetWeapon();
+	if (!pWeapon || pWeapon->GetWeaponID() != TF_WEAPON_MEDIGUN)
 		return;
 
-	Vec3 vDelta = pLocal->GetEyePosition() - pTarget->GetCenter();
-	vDelta.z = 0.f;
-	const float flDist = vDelta.Length2D();
-	if (flDist < 1.f)
+	auto pMedigun = pWeapon->As<CWeaponMedigun>();
+	if (pMedigun->m_bChargeRelease() || pMedigun->m_flChargeLevel() < 1.f)
 		return;
 
-	const Vec3 vRadial = vDelta / flDist;
-	const Vec3 vTangent = { -vRadial.y, vRadial.x, 0.f };
-
-	static bool bSide = false;
-	static float flFlipTime = 0.f;
-	if (I::GlobalVars->curtime >= flFlipTime)
+	const float flThreshold = Vars::Misc::Automation::AutoUberHealth.Value / 100.f;
+	float flRatio = pLocal->m_iHealth() / float(std::max(1, pLocal->GetMaxHealth()));
+	if (auto pHealTarget = pMedigun->m_hHealingTarget().Get())
 	{
-		bSide = !bSide;
-		flFlipTime = I::GlobalVars->curtime + 1.5f;
+		auto pTarget = pHealTarget->As<CTFPlayer>();
+		if (pTarget && pTarget->IsAlive())
+			flRatio = std::min(flRatio, pTarget->m_iHealth() / float(std::max(1, pTarget->GetMaxHealth())));
 	}
-	const float flSide = bSide ? 1.f : -1.f;
-	const float flPull = std::clamp((flDist - 180.f) / 220.f, -0.65f, 0.65f);
-	Vec3 vWish = vTangent * flSide + vRadial * flPull;
-	vWish.Normalize2D();
 
-	Vec3 vForward, vRight; Math::AngleVectors(pCmd->viewangles, &vForward, &vRight, nullptr);
-	vForward.z = 0.f, vRight.z = 0.f;
-	vForward.Normalize2D(), vRight.Normalize2D();
-
-	static auto cl_sidespeed = H::ConVars.FindVar("cl_sidespeed");
-	const float flSpeed = (cl_sidespeed ? cl_sidespeed->GetFloat() : 350.f) * Vars::Misc::Movement::TargetStrafeSpeed.Value;
-	pCmd->forwardmove = (vForward.x * vWish.x + vForward.y * vWish.y) * flSpeed;
-	pCmd->sidemove = (vRight.x * vWish.x + vRight.y * vWish.y) * flSpeed;
-
-	pCmd->buttons &= ~(IN_FORWARD | IN_BACK | IN_MOVELEFT | IN_MOVERIGHT);
-	if (pCmd->forwardmove > 0.f) pCmd->buttons |= IN_FORWARD;
-	else if (pCmd->forwardmove < 0.f) pCmd->buttons |= IN_BACK;
-	if (pCmd->sidemove > 0.f) pCmd->buttons |= IN_MOVERIGHT;
-	else if (pCmd->sidemove < 0.f) pCmd->buttons |= IN_MOVELEFT;
+	if (flRatio <= flThreshold)
+		pCmd->buttons |= IN_ATTACK2;
 }
 
-void CMisc::AutoStrafe(CTFPlayer* pLocal, CUserCmd* pCmd, bool bTargetStrafe)
+void CMisc::AutoScope(CTFPlayer* pLocal, CUserCmd* pCmd)
 {
-	const int iMode = bTargetStrafe ? Vars::Misc::Movement::AutoStrafeEnum::Directional : Vars::Misc::Movement::AutoStrafe.Value;
-	const float flMaxDelta = bTargetStrafe ? 1.f : Vars::Misc::Movement::AutoStrafeMaxDelta.Value;
+	if (!Vars::Misc::Automation::AutoScope.Value)
+		return;
+
+	auto pWeapon = H::Entities.GetWeapon();
+	if (!pWeapon)
+		return;
+	const int iWeaponID = pWeapon->GetWeaponID();
+	if (iWeaponID != TF_WEAPON_SNIPERRIFLE && iWeaponID != TF_WEAPON_SNIPERRIFLE_DECAP)
+		return;
+
+	static float flLastShot = 0.f;
+	if (G::Attacking == 1)
+		flLastShot = I::GlobalVars->curtime;
+
+	if (Vars::Misc::Automation::AutoUnscope.Value && I::GlobalVars->curtime < flLastShot + 0.35f)
+	{
+		pCmd->buttons &= ~IN_ATTACK2;
+		return;
+	}
+
+	pCmd->buttons |= IN_ATTACK2;
+}
+
+void CMisc::AutoStrafe(CTFPlayer* pLocal, CUserCmd* pCmd)
+{
 	static float flAutoStrafeSide = 1.f;
-	if (!iMode)
+	if (!Vars::Misc::Movement::AutoStrafe.Value)
 	{
 		flAutoStrafeSide = 1.f;
 		return;
@@ -211,7 +193,7 @@ void CMisc::AutoStrafe(CTFPlayer* pLocal, CUserCmd* pCmd, bool bTargetStrafe)
 	if (pLocal->m_hGroundEntity() || !(pLocal->m_afButtonLast() & IN_JUMP) && (pCmd->buttons & IN_JUMP))
 		return;
 
-	switch (iMode)
+	switch (Vars::Misc::Movement::AutoStrafe.Value)
 	{
 	case Vars::Misc::Movement::AutoStrafeEnum::Legit:
 	{
@@ -243,7 +225,7 @@ void CMisc::AutoStrafe(CTFPlayer* pLocal, CUserCmd* pCmd, bool bTargetStrafe)
 		Vec3 vWishDir = Math::VectorAngles({ vForward.x * flForward + vRight.x * flSide, vForward.y * flForward + vRight.y * flSide, 0.f });
 		Vec3 vCurDir = Math::VectorAngles(pLocal->m_vecVelocity());
 		float flDirDelta = Math::NormalizeAngle(vWishDir.y - vCurDir.y);
-		if (fabsf(flDirDelta) > flMaxDelta)
+		if (fabsf(flDirDelta) > Vars::Misc::Movement::AutoStrafeMaxDelta.Value)
 			break;
 
 		float flTurnScale = Math::RemapVal(Vars::Misc::Movement::AutoStrafeTurnScale.Value, 0.f, 1.f, 0.9f, 1.f);

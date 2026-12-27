@@ -1481,12 +1481,6 @@ void CMenu::MenuMisc(int iTab)
 					PopTransparent();
 					FToggle(Vars::Misc::Movement::Bunnyhop, FToggleEnum::Left);
 					FToggle(Vars::Misc::Movement::EdgeJump, FToggleEnum::Right);
-					FToggle(Vars::Misc::Movement::TargetStrafe, FToggleEnum::Left);
-					PushTransparent(!Vars::Misc::Movement::TargetStrafe.Value);
-					{
-						FSlider(Vars::Misc::Movement::TargetStrafeSpeed, FSliderEnum::Right);
-					}
-					PopTransparent();
 					FToggle(Vars::Misc::Movement::AutoJumpbug, FToggleEnum::Left); // this is unreliable without setups, do not depend on it!
 					FToggle(Vars::Misc::Movement::BreakJump, FToggleEnum::Right);
 					FToggle(Vars::Misc::Movement::AutoRocketJump, FToggleEnum::Left);
@@ -1528,6 +1522,18 @@ void CMenu::MenuMisc(int iTab)
 					FToggle(Vars::Misc::Automation::AutoF2Ignored, FToggleEnum::Left);
 					FToggle(Vars::Misc::Automation::AutoF1Priority, FToggleEnum::Right);
 					FToggle(Vars::Misc::Automation::AcceptItemDrops);
+					FToggle(Vars::Misc::Automation::AutoUber, FToggleEnum::Left);
+					PushTransparent(!Vars::Misc::Automation::AutoUber.Value);
+					{
+						FSlider(Vars::Misc::Automation::AutoUberHealth, FSliderEnum::Right);
+					}
+					PopTransparent();
+					FToggle(Vars::Misc::Automation::AutoScope, FToggleEnum::Left);
+					PushTransparent(!Vars::Misc::Automation::AutoScope.Value);
+					{
+						FToggle(Vars::Misc::Automation::AutoUnscope, FToggleEnum::Right);
+					}
+					PopTransparent();
 				} EndSection();
 				if (Section("Mann vs. Machine", 8))
 				{
@@ -1539,7 +1545,12 @@ void CMenu::MenuMisc(int iTab)
 			/* Column 2 */
 			TableNextColumn();
 			{
-				if (Section("Exploits", 8))
+				if (Section("Sound", 8))
+				{
+					FToggle(Vars::Misc::Sound::HitSound, FToggleEnum::Left);
+					FToggle(Vars::Misc::Sound::KillSound, FToggleEnum::Right);
+				} EndSection();
+				if (Section("Exploits"))
 				{
 					FToggle(Vars::Misc::Exploits::PureBypass, FToggleEnum::Left);
 					FToggle(Vars::Misc::Exploits::CheatsBypass, FToggleEnum::Right);
@@ -3968,7 +3979,7 @@ struct DragBoxStorage_t
 	float m_flScale;
 };
 static std::unordered_map<uint32_t, DragBoxStorage_t> s_mDragBoxStorage = {};
-void CMenu::AddDraggable(const char* sLabel, ConfigVar<DragBox_t>& tVar, bool bShouldDraw, ImVec2 vSize)
+void CMenu::AddDraggable(const char* sLabel, ConfigVar<DragBox_t>& tVar, bool bShouldDraw, ImVec2 vSize, const char* sValue)
 {
 	using namespace ImGui;
 
@@ -3999,9 +4010,10 @@ void CMenu::AddDraggable(const char* sLabel, ConfigVar<DragBox_t>& tVar, bool bS
 		FSet(tVar, tDragBox);
 
 		PushFont(F::Render.FontBold);
-		ImVec2 vTextSize = FCalcTextSize(sLabel);
+		const std::string sText = sValue ? std::format("{} {}", sLabel, sValue) : std::string(sLabel);
+		ImVec2 vTextSize = FCalcTextSize(sText.c_str());
 		SetCursorPos({ (vSize.x - vTextSize.x) * 0.5f, (vSize.y - vTextSize.y) * 0.5f });
-		FText(sLabel);
+		FText(sText.c_str());
 		PopFont();
 
 		End();
@@ -4341,6 +4353,24 @@ void CMenu::Render()
 		AddDraggable("Spectators", Vars::Menu::SpectatorsDisplay, FGet(Vars::Menu::Indicators) & Vars::Menu::IndicatorsEnum::Spectators);
 		AddDraggable("Ping", Vars::Menu::PingDisplay, FGet(Vars::Menu::Indicators) & Vars::Menu::IndicatorsEnum::Ping);
 		AddDraggable("Conditions", Vars::Menu::ConditionsDisplay, FGet(Vars::Menu::Indicators) & Vars::Menu::IndicatorsEnum::Conditions);
+		{
+			const auto pLocalInd = H::Entities.GetLocal();
+			const std::string sSpeedText = pLocalInd ? std::format("{} u/s", int(pLocalInd->m_vecVelocity().Length2D())) : "0 u/s";
+			std::string sTargetText = "none";
+			const int iMark = Vars::ESP::TargetSelect.Value && G::SelectedTarget ? G::SelectedTarget : G::AimTarget.m_iEntIndex;
+			if (iMark)
+			{
+				if (auto pEnt = I::ClientEntityList->GetClientEntity(iMark); pEnt && pEnt->GetClassID() == ETFClassID::CTFPlayer)
+				{
+					auto pResource = H::Entities.GetResource();
+					sTargetText = F::PlayerUtils.GetPlayerName(iMark, pResource ? pResource->GetName(iMark) : "");
+				}
+			}
+			AddDraggable("Speed", Vars::Menu::SpeedDisplay, FGet(Vars::Menu::Indicators) & Vars::Menu::IndicatorsEnum::Speed,
+				{ H::Draw.Scale(120), H::Draw.Scale(40) }, sSpeedText.c_str());
+			AddDraggable("Target", Vars::Menu::TargetDisplay, FGet(Vars::Menu::Indicators) & Vars::Menu::IndicatorsEnum::Target,
+				{ H::Draw.Scale(140), H::Draw.Scale(40) }, sTargetText.c_str());
+		}
 		AddResizableDraggable("Camera", Vars::Visuals::Simulation::ProjectileWindow, FGet(Vars::Visuals::Simulation::ProjectileCamera), OptionalConstraints);
 
 		F::Render.Cursor = GetMouseCursor();

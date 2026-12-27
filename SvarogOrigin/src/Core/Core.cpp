@@ -94,7 +94,7 @@ void CCore::LogFailText()
 namespace SvarogAudio
 {
 	struct Note_t { float flFreq, flStart, flDuration; };
-	enum class SoundEnum : intptr_t { Load, MenuOpen, MenuClose, Click };
+	enum class SoundEnum : intptr_t { Load, MenuOpen, MenuClose, Click, Hit, Kill };
 
 	/* soft, low-register mallet tones instead of high-pitched beeps */
 	static void PlayChime(SoundEnum eSound)
@@ -119,6 +119,13 @@ namespace SvarogAudio
 		static constexpr Note_t aClickNotes[] = {
 			{ 261.63f, 0.00f, 0.065f } // C4, very soft tap
 		};
+		static constexpr Note_t aHitNotes[] = {
+			{ 196.00f, 0.00f, 0.085f } // G3, muted wooden tick
+		};
+		static constexpr Note_t aKillNotes[] = {
+			{ 261.63f, 0.00f, 0.18f }, // C4
+			{ 329.63f, 0.09f, 0.30f }  // E4
+		};
 
 		const Note_t* pNotes = aLoadNotes;
 		size_t uNoteCount = sizeof(aLoadNotes) / sizeof(aLoadNotes[0]);
@@ -134,6 +141,12 @@ namespace SvarogAudio
 			break;
 		case SoundEnum::Click:
 			pNotes = aClickNotes, uNoteCount = sizeof(aClickNotes) / sizeof(aClickNotes[0]), flLength = 0.075f, flGain = 0.065f;
+			break;
+		case SoundEnum::Hit:
+			pNotes = aHitNotes, uNoteCount = sizeof(aHitNotes) / sizeof(aHitNotes[0]), flLength = 0.095f, flGain = 0.10f;
+			break;
+		case SoundEnum::Kill:
+			pNotes = aKillNotes, uNoteCount = sizeof(aKillNotes) / sizeof(aKillNotes[0]), flLength = 0.44f, flGain = 0.15f;
 			break;
 		default: break;
 		}
@@ -212,6 +225,16 @@ namespace SvarogAudio
 			return;
 		uLastClick = uNow;
 		PlayAsync(SoundEnum::Click);
+	}
+
+	void PlayHit()
+	{
+		PlayAsync(SoundEnum::Hit);
+	}
+
+	void PlayKill()
+	{
+		PlayAsync(SoundEnum::Kill);
 	}
 }
 

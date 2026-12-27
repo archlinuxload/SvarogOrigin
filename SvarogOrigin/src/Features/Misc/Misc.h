@@ -8,9 +8,9 @@ private:
 	void AutoJumpbug(CTFPlayer* pLocal, CUserCmd* pCmd);
 	void AutoFaNJump(CTFPlayer* pLocal, CUserCmd* pCmd);
 	void AutoRevJump(CTFPlayer* pLocal, CUserCmd* pCmd);
-	void AutoStrafe(CTFPlayer* pLocal, CUserCmd* pCmd, bool bTargetStrafe = false);
-	void TargetStrafe(CTFPlayer* pLocal, CUserCmd* pCmd);
-	CTFPlayer* GetStrafeTarget(CTFPlayer* pLocal);
+	void AutoStrafe(CTFPlayer* pLocal, CUserCmd* pCmd);
+	void AutoUber(CTFPlayer* pLocal, CUserCmd* pCmd);
+	void AutoScope(CTFPlayer* pLocal, CUserCmd* pCmd);
 	void MovementLock(CTFPlayer* pLocal, CUserCmd* pCmd);
 	void BreakJump(CTFPlayer* pLocal, CUserCmd* pCmd);
 	void AntiAFK(CTFPlayer* pLocal, CUserCmd* pCmd);

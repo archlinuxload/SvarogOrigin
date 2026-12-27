@@ -177,8 +177,8 @@ NAMESPACE_BEGIN(Vars)
 		CVar(MenuShowsBinds, "Menu shows binds", false, NOBIND);
 
 		CVarEnum(Indicators, "Indicators", 0b00000, VISUAL | DROPDOWN_MULTI, nullptr,
-			VA_LIST("Ticks", "Crit hack", "Spectators", "Ping", "Conditions"),
-			Ticks = 1 << 0, CritHack = 1 << 1, Spectators = 1 << 2, Ping = 1 << 3, Conditions = 1 << 4);
+			VA_LIST("Ticks", "Crit hack", "Spectators", "Ping", "Conditions", "Speed", "Target"),
+			Ticks = 1 << 0, CritHack = 1 << 1, Spectators = 1 << 2, Ping = 1 << 3, Conditions = 1 << 4, Speed = 1 << 5, Target = 1 << 6);
 
 		CVar(BindsDisplay, "Binds display", DragBox_t(100, 100), VISUAL | NOBIND);
 		CVar(TicksDisplay, "Ticks display", DragBox_t(), VISUAL | NOBIND);
@@ -186,6 +186,8 @@ NAMESPACE_BEGIN(Vars)
 		CVar(SpectatorsDisplay, "Spectators display", DragBox_t(), VISUAL | NOBIND);
 		CVar(PingDisplay, "Ping display", DragBox_t(), VISUAL | NOBIND);
 		CVar(ConditionsDisplay, "Conditions display", DragBox_t(), VISUAL | NOBIND);
+		CVar(SpeedDisplay, "Speed display", DragBox_t(), VISUAL | NOBIND);
+		CVar(TargetDisplay, "Target display", DragBox_t(), VISUAL | NOBIND);
 
 		CVar(Scale, "Scale", 1.f, NOBIND | SLIDER_MIN | SLIDER_PRECISION | SLIDER_NOAUTOUPDATE, 0.75f, 2.f, 0.25f);
 		CVar(CheapText, "Cheap text", false, NOBIND);
@@ -718,8 +720,6 @@ NAMESPACE_BEGIN(Vars)
 			CVar(AutoStrafeTurnScale, VA_LIST("Turn scale", "Auto strafe turn scale"), 0.5f, SLIDER_CLAMP | SLIDER_PRECISION, 0.f, 1.f, 0.1f);
 			CVar(AutoStrafeMaxDelta, VA_LIST("Max delta", "Auto strafe max delta"), 180.f, SLIDER_CLAMP | SLIDER_PRECISION, 0.f, 180.f, 5.f);
 			CVar(Bunnyhop, "Bunnyhop", false);
-			CVar(TargetStrafe, "Target strafe", false);
-			CVar(TargetStrafeSpeed, "Target strafe speed", 1.f, VISUAL | SLIDER_MIN | SLIDER_PRECISION, 0.25f, 2.f, 0.05f);
 			CVar(EdgeJump, "Edge jump", false);
 			CVar(AutoJumpbug, "Auto jumpbug", false);
 			CVar(BreakJump, "Break jump", false);
@@ -753,7 +753,16 @@ NAMESPACE_BEGIN(Vars)
 			CVar(AutoF2Ignored, "Auto F2 ignored", false);
 			CVar(AutoF1Priority, "Auto F1 priority", false);
 			CVar(AcceptItemDrops, "Auto accept item drops", false);
+			CVar(AutoUber, "Auto uber", false);
+			CVar(AutoUberHealth, "Auto uber health", 35.f, VISUAL | SLIDER_MIN | SLIDER_PRECISION, 5.f, 100.f, 5.f);
+			CVar(AutoScope, "Auto scope", false);
+			CVar(AutoUnscope, "Auto unscope after shot", true);
 		NAMESPACE_END(Automation)
+
+		NAMESPACE_BEGIN(Sound)
+			CVar(HitSound, "Hit sound", false);
+			CVar(KillSound, "Kill sound", false);
+		NAMESPACE_END(Sound)
 
 		NAMESPACE_BEGIN(Exploits)
 			CVar(PureBypass, "Pure bypass", false);
