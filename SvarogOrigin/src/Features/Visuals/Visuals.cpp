@@ -557,7 +557,9 @@ void CVisuals::FOV(CTFPlayer* pLocal, CViewSetup* pView)
 		static float flOriginal = 70.f;
 		if (!bStored)
 			flOriginal = pVMFOV->GetFloat(), bStored = true;
-		pVMFOV->SetValue(Vars::Visuals::Viewmodel::FOV.Value > 0.f ? Vars::Visuals::Viewmodel::FOV.Value : flOriginal);
+		const float flTarget = Vars::Visuals::Viewmodel::FOV.Value > 0.f ? Vars::Visuals::Viewmodel::FOV.Value : flOriginal;
+		if (fabsf(pVMFOV->GetFloat() - flTarget) > 0.01f)
+			pVMFOV->SetValue(flTarget);
 	}
 }
 

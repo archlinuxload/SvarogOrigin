@@ -1062,6 +1062,11 @@ void CMenu::MenuVisuals(int iTab)
 					FToggle(Vars::ESP::TargetSelect, FToggleEnum::Left);
 					if (FButton("Clear target", FButtonEnum::Right | FButtonEnum::SameLine))
 						G::SelectedTarget = 0;
+					PushTransparent(!Vars::ESP::TargetSelect.Value);
+					{
+						FToggle(Vars::ESP::TargetLine);
+					}
+					PopTransparent();
 				} EndSection();
 				if (Section("Color"))
 				{

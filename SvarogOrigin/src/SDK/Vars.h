@@ -529,6 +529,7 @@ NAMESPACE_BEGIN(Vars)
 	NAMESPACE_BEGIN(ESP)
 		CVarValues(ActiveGroups, "Active groups", int(0b11111111111111111111111111111111), VISUAL | DROPDOWN_MULTI | DROPDOWN_NOSANITIZATION, nullptr);
 		CVar(TargetSelect, "Click to target", true, VISUAL);
+		CVar(TargetLine, "Target line", false, VISUAL);
 	NAMESPACE_END(ESP)
 
 	NAMESPACE_BEGIN(Visuals)

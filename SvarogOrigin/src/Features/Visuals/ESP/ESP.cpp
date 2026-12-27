@@ -921,6 +921,21 @@ void CESP::DrawPlayers()
 		}
 	}
 
+	if (Vars::ESP::TargetLine.Value && Vars::ESP::TargetSelect.Value && G::SelectedTarget && !F::Menu.m_bIsOpen)
+	{
+		auto pTarget = I::ClientEntityList->GetClientEntity(G::SelectedTarget);
+		auto pLocal = H::Entities.GetLocal();
+		if (pTarget && pTarget->GetClassID() == ETFClassID::CTFPlayer && pLocal && pLocal->IsAlive())
+		{
+			Vec3 vFrom = {}, vTo = {};
+			if (SDK::W2S(pLocal->GetEyePosition(), vFrom, false) && SDK::W2S(pTarget->As<CTFPlayer>()->GetCenter(), vTo, false))
+			{
+				I::MatSystemSurface->DrawSetAlphaMultiplier(0.35f);
+				H::Draw.Line(int(vFrom.x), int(vFrom.y), int(vTo.x), int(vTo.y), { 255, 210, 90, 255 });
+			}
+		}
+	}
+
 	I::MatSystemSurface->DrawSetAlphaMultiplier(1.f);
 	s_bLastLeft = bLeft, s_bLastRight = bRight;
 }

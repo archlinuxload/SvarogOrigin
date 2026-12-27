@@ -153,7 +153,7 @@ void CMisc::AutoUber(CTFPlayer* pLocal, CUserCmd* pCmd)
 	float flRatio = pLocal->m_iHealth() / float(std::max(1, pLocal->GetMaxHealth()));
 	if (auto pHealTarget = pMedigun->m_hHealingTarget().Get())
 	{
-		auto pTarget = pHealTarget->As<CTFPlayer>();
+		auto pTarget = pHealTarget->GetClassID() == ETFClassID::CTFPlayer ? pHealTarget->As<CTFPlayer>() : nullptr;
 		if (pTarget && pTarget->IsAlive())
 			flRatio = std::min(flRatio, pTarget->m_iHealth() / float(std::max(1, pTarget->GetMaxHealth())));
 	}
