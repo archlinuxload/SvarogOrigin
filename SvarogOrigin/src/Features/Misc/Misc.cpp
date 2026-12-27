@@ -186,7 +186,7 @@ void CMisc::AutoScope(CTFPlayer* pLocal, CUserCmd* pCmd)
 	if (G::Attacking == 1)
 		flLastShot = I::GlobalVars->curtime;
 
-	if (I::GlobalVars->curtime < flLastShot + 0.35f)
+	if (I::GlobalVars->curtime < flLastShot + Vars::Misc::Automation::QuickUnscopeDelay.Value)
 		pCmd->buttons &= ~IN_ATTACK2;
 }
 

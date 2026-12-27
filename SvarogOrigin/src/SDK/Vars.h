@@ -281,6 +281,7 @@ NAMESPACE_BEGIN(Vars)
 			CVar(TickTolerance, "Tick tolerance", 4, SLIDER_CLAMP, 0, 21);
 			CVar(AutoShoot, "Auto shoot", true);
 			CVar(StickyTarget, "Sticky target", true);
+		CVar(LockedTargetOnly, "Aim at locked target only", true);
 			CVar(Humanize, "Humanize", 15.f, SLIDER_CLAMP | SLIDER_PRECISION, 0.f, 100.f, 5.f, "%g%%");
 			CVar(FOVCircle, "FOV Circle", true, VISUAL);
 			CVar(LeadAndRestrict, "Lead and restrict", false, VISUAL);
@@ -775,6 +776,7 @@ NAMESPACE_BEGIN(Vars)
 			CVar(AutoUber, "Auto uber", false);
 			CVar(AutoUberHealth, "Auto uber health", 35.f, VISUAL | SLIDER_MIN | SLIDER_PRECISION, 5.f, 100.f, 5.f);
 			CVar(QuickUnscope, "Quick unscope", false);
+			CVar(QuickUnscopeDelay, "Quick unscope delay", 0.35f, VISUAL | SLIDER_MIN | SLIDER_PRECISION, 0.1f, 1.f, 0.05f);
 			CVar(AutoReload, "Auto reload", false);
 		NAMESPACE_END(Automation)
 

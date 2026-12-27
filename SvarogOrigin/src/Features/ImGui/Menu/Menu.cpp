@@ -301,6 +301,7 @@ void CMenu::MenuAimbot(int iTab)
 					FToggle(Vars::Aimbot::General::LeadAndRestrict, FToggleEnum::Left);
 					FToggle(Vars::Aimbot::General::NoSpread, FToggleEnum::Right);
 					FToggle(Vars::Aimbot::General::StickyTarget, FToggleEnum::Left);
+					FToggle(Vars::Aimbot::General::LockedTargetOnly, FToggleEnum::Right);
 				} EndSection();
 				if (Vars::Debug::Options.Value)
 				{
@@ -1561,7 +1562,12 @@ void CMenu::MenuMisc(int iTab)
 					}
 					PopTransparent();
 					FToggle(Vars::Misc::Automation::QuickUnscope, FToggleEnum::Left);
-					FToggle(Vars::Misc::Automation::AutoReload, FToggleEnum::Right);
+					PushTransparent(!Vars::Misc::Automation::QuickUnscope.Value);
+					{
+						FSlider(Vars::Misc::Automation::QuickUnscopeDelay, FSliderEnum::Right);
+					}
+					PopTransparent();
+					FToggle(Vars::Misc::Automation::AutoReload, FToggleEnum::Left);
 				} EndSection();
 				if (Section("Mann vs. Machine", 8))
 				{

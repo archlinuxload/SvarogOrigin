@@ -10,7 +10,7 @@ std::vector<Target_t> CAimbotGlobal::ManageTargets(std::vector<Target_t>(*GetTar
 	int iMethod, int iMaxTargets)
 {
 	auto vTargets = GetTargets(pLocal, pWeapon);
-	if (Vars::ESP::TargetSelect.Value && G::SelectedTarget)
+	if (Vars::Aimbot::General::LockedTargetOnly.Value && Vars::ESP::TargetSelect.Value && G::SelectedTarget)
 		std::erase_if(vTargets, [&](const Target_t& tTarget) { return tTarget.m_pEntity->entindex() != G::SelectedTarget; });
 	SortTargetsPre(vTargets, iMethod);
 	vTargets.resize(std::min(size_t(iMaxTargets), vTargets.size()));
