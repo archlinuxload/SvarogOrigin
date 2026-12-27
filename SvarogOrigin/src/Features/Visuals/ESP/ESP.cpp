@@ -758,8 +758,8 @@ void CESP::Draw()
 
 void CESP::DrawPlayers()
 {
-	static bool s_bLastLeft = false, s_bLastRight = false;
-	const bool bLeft = (GetAsyncKeyState(VK_LBUTTON) & 0x8000) != 0;
+	static bool s_bLastMiddle = false, s_bLastRight = false;
+	const bool bMiddle = (GetAsyncKeyState(VK_MBUTTON) & 0x8000) != 0;
 	const bool bRight = (GetAsyncKeyState(VK_RBUTTON) & 0x8000) != 0;
 	const bool bClickEnabled = Vars::ESP::TargetSelect.Value && !F::Menu.m_bIsOpen;
 	POINT tCursor = {};
@@ -777,7 +777,7 @@ void CESP::DrawPlayers()
 
 	if (m_mPlayerCache.empty())
 	{
-		s_bLastLeft = bLeft, s_bLastRight = bRight;
+		s_bLastMiddle = bMiddle, s_bLastRight = bRight;
 		return;
 	}
 
@@ -797,7 +797,7 @@ void CESP::DrawPlayers()
 		const bool bHovered = bClickEnabled
 			&& tCursor.x >= l && tCursor.x <= r && tCursor.y >= t && tCursor.y <= b;
 		const bool bSelected = pEntity->entindex() == G::SelectedTarget;
-		if (bHovered && bLeft && !s_bLastLeft)
+		if (bHovered && bMiddle && !s_bLastMiddle)
 			G::SelectedTarget = pEntity->entindex();
 
 		if (tCache.m_bBoxFill)
@@ -937,7 +937,7 @@ void CESP::DrawPlayers()
 	}
 
 	I::MatSystemSurface->DrawSetAlphaMultiplier(1.f);
-	s_bLastLeft = bLeft, s_bLastRight = bRight;
+	s_bLastMiddle = bMiddle, s_bLastRight = bRight;
 }
 
 void CESP::DrawBuildings()

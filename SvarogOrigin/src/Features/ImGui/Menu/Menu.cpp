@@ -1060,6 +1060,7 @@ void CMenu::MenuVisuals(int iTab)
 				if (Section("Target", 8))
 				{
 					FToggle(Vars::ESP::TargetSelect, FToggleEnum::Left);
+					FTooltip("Middle-click an ESP box to lock the target, right-click to clear");
 					if (FButton("Clear target", FButtonEnum::Right | FButtonEnum::SameLine))
 						G::SelectedTarget = 0;
 					PushTransparent(!Vars::ESP::TargetSelect.Value);
@@ -1506,6 +1507,11 @@ void CMenu::MenuMisc(int iTab)
 					FToggle(Vars::Misc::Movement::Bunnyhop, FToggleEnum::Left);
 					FToggle(Vars::Misc::Movement::EdgeJump, FToggleEnum::Right);
 					FToggle(Vars::Misc::Movement::DamageJump, FToggleEnum::Left);
+					PushTransparent(!Vars::Misc::Movement::DamageJump.Value);
+					{
+						FSlider(Vars::Misc::Movement::DamageJumpMin, FSliderEnum::Right);
+					}
+					PopTransparent();
 					FToggle(Vars::Misc::Movement::AutoJumpbug, FToggleEnum::Left); // this is unreliable without setups, do not depend on it!
 					FToggle(Vars::Misc::Movement::BreakJump, FToggleEnum::Right);
 					FToggle(Vars::Misc::Movement::AutoRocketJump, FToggleEnum::Left);

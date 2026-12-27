@@ -22,6 +22,7 @@ void CMisc::RunPre(CTFPlayer* pLocal, CUserCmd* pCmd)
 	AutoReload(pLocal, pCmd);
 	AutoJump(pLocal, pCmd);
 	if (Vars::Misc::Movement::DamageJump.Value && pLocal->m_hGroundEntity()
+		&& G::LastDamage >= Vars::Misc::Movement::DamageJumpMin.Value
 		&& I::GlobalVars->curtime < G::DamageTime + 0.12f)
 		pCmd->buttons |= IN_JUMP;
 	EdgeJump(pLocal, pCmd);
