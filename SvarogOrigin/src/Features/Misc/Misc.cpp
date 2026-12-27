@@ -12,6 +12,7 @@ void CMisc::RunPre(CTFPlayer* pLocal, CUserCmd* pCmd)
 	WeaponSway();
 	AntiAFK(pLocal, pCmd);
 	InstantRespawnMVM(pLocal);
+	AutoRespawn(pLocal, pCmd);
 	NoisemakerSpam(pLocal);
 	if (!pLocal->IsAlive() || pLocal->IsAGhost() || pLocal->m_MoveType() != MOVETYPE_WALK || pLocal->IsSwimming()
 		|| pLocal->IsTaunting() || pLocal->InCond(TF_COND_SHIELD_CHARGE))
@@ -274,6 +275,14 @@ void CMisc::AutoCloak(CTFPlayer* pLocal, CUserCmd* pCmd)
 		return;
 
 	pCmd->buttons |= IN_ATTACK2;
+}
+
+void CMisc::AutoRespawn(CTFPlayer* pLocal, CUserCmd* pCmd)
+{
+	if (!Vars::Misc::Automation::AutoRespawn.Value || pLocal->IsAlive() || pLocal->IsAGhost())
+		return;
+
+	pCmd->buttons |= IN_ATTACK;
 }
 
 void CMisc::AutoStrafe(CTFPlayer* pLocal, CUserCmd* pCmd)

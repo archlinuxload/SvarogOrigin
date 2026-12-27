@@ -786,6 +786,7 @@ NAMESPACE_BEGIN(Vars)
 			CVar(AutoSwap, "Auto swap on empty", false);
 			CVar(AutoCloak, "Auto cloak", false);
 			CVar(AutoCloakMin, "Auto cloak min", 25.f, VISUAL | SLIDER_MIN | SLIDER_PRECISION, 0.f, 100.f, 5.f, "%g%%");
+			CVar(AutoRespawn, "Auto respawn", false);
 		NAMESPACE_END(Automation)
 
 		NAMESPACE_BEGIN(Exploits)
