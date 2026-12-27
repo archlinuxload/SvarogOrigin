@@ -791,6 +791,8 @@ NAMESPACE_BEGIN(Vars)
 			CVar(AutoCloak, "Auto cloak", false);
 			CVar(AutoCloakMin, "Auto cloak min", 25.f, VISUAL | SLIDER_MIN | SLIDER_PRECISION, 0.f, 100.f, 5.f, "%g%%");
 			CVar(AutoRespawn, "Auto respawn", false);
+			CVar(AutoSwitchMedigun, "Auto switch to medigun", false);
+			CVar(AutoSwitchMedigunHealth, "Medigun switch health", 35.f, VISUAL | SLIDER_MIN | SLIDER_PRECISION, 5.f, 100.f, 5.f);
 		NAMESPACE_END(Automation)
 
 		NAMESPACE_BEGIN(Exploits)

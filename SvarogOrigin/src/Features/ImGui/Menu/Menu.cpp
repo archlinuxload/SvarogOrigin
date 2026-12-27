@@ -1585,6 +1585,12 @@ void CMenu::MenuMisc(int iTab)
 					FToggle(Vars::Misc::Automation::AutoReload, FToggleEnum::Left);
 					FToggle(Vars::Misc::Automation::AutoSwap, FToggleEnum::Right);
 					FToggle(Vars::Misc::Automation::AutoRespawn, FToggleEnum::Left);
+					FToggle(Vars::Misc::Automation::AutoSwitchMedigun, FToggleEnum::Right);
+					PushTransparent(!Vars::Misc::Automation::AutoSwitchMedigun.Value);
+					{
+						FSlider(Vars::Misc::Automation::AutoSwitchMedigunHealth);
+					}
+					PopTransparent();
 					FToggle(Vars::Misc::Automation::AutoCloak, FToggleEnum::Left);
 					PushTransparent(!Vars::Misc::Automation::AutoCloak.Value);
 					{

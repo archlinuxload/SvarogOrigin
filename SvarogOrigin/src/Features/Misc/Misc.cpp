@@ -24,6 +24,7 @@ void CMisc::RunPre(CTFPlayer* pLocal, CUserCmd* pCmd)
 	AutoScope(pLocal, pCmd);
 	AutoReload(pLocal, pCmd);
 	AutoSwap(pLocal, pCmd);
+	AutoSwitchMedigun(pLocal, pCmd);
 	AutoCloak(pLocal, pCmd);
 	AutoJump(pLocal, pCmd);
 	if (Vars::Misc::Movement::DamageJump.Value && pLocal->m_hGroundEntity()
@@ -355,6 +356,37 @@ void CMisc::TargetLock(CTFPlayer* pLocal)
 		G::SelectedTarget = iBest;
 		if (Vars::Misc::Sound::LockSound.Value)
 			SvarogAudio::PlayLock();
+	}
+}
+
+void CMisc::AutoSwitchMedigun(CTFPlayer* pLocal, CUserCmd* pCmd)
+{
+	if (!Vars::Misc::Automation::AutoSwitchMedigun.Value || pCmd->weaponselect || pCmd->buttons & (IN_ATTACK | IN_ATTACK2 | IN_RELOAD))
+		return;
+
+	auto pWeapon = H::Entities.GetWeapon();
+	if (pWeapon && pWeapon->GetWeaponID() == TF_WEAPON_MEDIGUN)
+		return;
+
+	const float flRatio = pLocal->m_iHealth() / float(std::max(1, pLocal->GetMaxHealth()));
+	if (flRatio > Vars::Misc::Automation::AutoSwitchMedigunHealth.Value / 100.f)
+		return;
+
+	static float flLastSwitch = 0.f;
+	if (I::GlobalVars->curtime < flLastSwitch + 1.f)
+		return;
+
+	auto& aWeapons = pLocal->m_hMyWeapons();
+	for (int i = 0; i < MAX_WEAPONS; i++)
+	{
+		auto pCandidate = aWeapons[i].Get();
+		if (pCandidate && pCandidate->GetWeaponID() == TF_WEAPON_MEDIGUN)
+		{
+			flLastSwitch = I::GlobalVars->curtime;
+			pCmd->weaponselect = pCandidate->entindex();
+			pCmd->weaponsubtype = 0;
+			break;
+		}
 	}
 }
 

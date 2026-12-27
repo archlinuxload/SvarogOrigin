@@ -16,6 +16,7 @@ private:
 	void AutoCloak(CTFPlayer* pLocal, CUserCmd* pCmd);
 	void AutoRespawn(CTFPlayer* pLocal, CUserCmd* pCmd);
 	void TargetLock(CTFPlayer* pLocal);
+	void AutoSwitchMedigun(CTFPlayer* pLocal, CUserCmd* pCmd);
 	void MovementLock(CTFPlayer* pLocal, CUserCmd* pCmd);
 	void BreakJump(CTFPlayer* pLocal, CUserCmd* pCmd);
 	void AntiAFK(CTFPlayer* pLocal, CUserCmd* pCmd);
