@@ -1523,9 +1523,10 @@ void CMenu::MenuMisc(int iTab)
 					FToggle(Vars::Misc::Movement::Bunnyhop, FToggleEnum::Left);
 					FToggle(Vars::Misc::Movement::EdgeJump, FToggleEnum::Right);
 					FToggle(Vars::Misc::Movement::DamageJump, FToggleEnum::Left);
-					PushTransparent(!Vars::Misc::Movement::DamageJump.Value);
+					FToggle(Vars::Misc::Movement::DamageCrouch, FToggleEnum::Right);
+					PushTransparent(!Vars::Misc::Movement::DamageJump.Value && !Vars::Misc::Movement::DamageCrouch.Value);
 					{
-						FSlider(Vars::Misc::Movement::DamageJumpMin, FSliderEnum::Right);
+						FSlider(Vars::Misc::Movement::DamageJumpMin);
 					}
 					PopTransparent();
 					FToggle(Vars::Misc::Movement::AutoJumpbug, FToggleEnum::Left); // this is unreliable without setups, do not depend on it!

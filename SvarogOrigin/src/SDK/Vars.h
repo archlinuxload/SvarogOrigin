@@ -749,6 +749,7 @@ NAMESPACE_BEGIN(Vars)
 			CVar(Bunnyhop, "Bunnyhop", false);
 			CVar(DamageJump, "Auto jump on damage", false);
 			CVar(DamageJumpMin, "Damage jump min", 0.f, VISUAL | SLIDER_MIN | SLIDER_PRECISION, 0.f, 100.f, 5.f);
+			CVar(DamageCrouch, "Auto crouch on damage", false);
 			CVar(EdgeJump, "Edge jump", false);
 			CVar(AutoJumpbug, "Auto jumpbug", false);
 			CVar(BreakJump, "Break jump", false);

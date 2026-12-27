@@ -27,10 +27,15 @@ void CMisc::RunPre(CTFPlayer* pLocal, CUserCmd* pCmd)
 	AutoSwitchMedigun(pLocal, pCmd);
 	AutoCloak(pLocal, pCmd);
 	AutoJump(pLocal, pCmd);
-	if (Vars::Misc::Movement::DamageJump.Value && pLocal->m_hGroundEntity()
-		&& G::LastDamage >= Vars::Misc::Movement::DamageJumpMin.Value
-		&& I::GlobalVars->curtime < G::DamageTime + 0.12f)
-		pCmd->buttons |= IN_JUMP;
+	const bool bDamaged = G::LastDamage >= Vars::Misc::Movement::DamageJumpMin.Value
+		&& I::GlobalVars->curtime < G::DamageTime + 0.12f;
+	if (bDamaged && pLocal->m_hGroundEntity())
+	{
+		if (Vars::Misc::Movement::DamageJump.Value)
+			pCmd->buttons |= IN_JUMP;
+		else if (Vars::Misc::Movement::DamageCrouch.Value && !(pCmd->buttons & IN_JUMP))
+			pCmd->buttons |= IN_DUCK;
+	}
 	EdgeJump(pLocal, pCmd);
 	if (pLocal->InCond(TF_COND_HALLOWEEN_KART))
 		return;
