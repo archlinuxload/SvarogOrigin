@@ -941,6 +941,23 @@ void CESP::DrawPlayers()
 		}
 	}
 
+	if (Vars::ESP::TargetHUD.Value && G::SelectedTarget)
+	{
+		auto pTarget = I::ClientEntityList->GetClientEntity(G::SelectedTarget);
+		if (pTarget && pTarget->GetClassID() == ETFClassID::CTFPlayer)
+		{
+			auto pPlayer = pTarget->As<CTFPlayer>();
+			auto pLocal = H::Entities.GetLocal();
+			auto pResource = H::Entities.GetResource();
+			const std::string sName = F::PlayerUtils.GetPlayerName(G::SelectedTarget, pResource ? pResource->GetName(G::SelectedTarget) : "");
+			const float flDist = pLocal ? (pPlayer->GetCenter() - pLocal->GetEyePosition()).Length() / 64.f : 0.f;
+			const std::string sText = std::format("TARGET  {}   {} HP   {:.0f}m", sName, pPlayer->m_iHealth(), flDist);
+			I::MatSystemSurface->DrawSetAlphaMultiplier(1.f);
+			H::Draw.StringOutlined(H::Fonts.GetFont(FONT_ESP), H::Draw.m_nScreenW / 2, H::Draw.Scale(24),
+				{ 255, 210, 90, 255 }, { 0, 0, 0, 255 }, ALIGN_TOP, sText.c_str());
+		}
+	}
+
 	I::MatSystemSurface->DrawSetAlphaMultiplier(1.f);
 	s_bLastMiddle = bMiddle, s_bLastRight = bRight;
 }

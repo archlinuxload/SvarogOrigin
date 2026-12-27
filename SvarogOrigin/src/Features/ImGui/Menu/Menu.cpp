@@ -1069,7 +1069,8 @@ void CMenu::MenuVisuals(int iTab)
 					FKeybind(Vars::ESP::TargetLockKey);
 					PushTransparent(!Vars::ESP::TargetSelect.Value);
 					{
-						FToggle(Vars::ESP::TargetLine);
+						FToggle(Vars::ESP::TargetLine, FToggleEnum::Left);
+						FToggle(Vars::ESP::TargetHUD, FToggleEnum::Right);
 					}
 					PopTransparent();
 				} EndSection();

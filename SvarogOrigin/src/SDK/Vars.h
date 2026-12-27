@@ -535,6 +535,7 @@ NAMESPACE_BEGIN(Vars)
 		CVarValues(ActiveGroups, "Active groups", int(0b11111111111111111111111111111111), VISUAL | DROPDOWN_MULTI | DROPDOWN_NOSANITIZATION, nullptr);
 		CVar(TargetSelect, "Click to target", true, VISUAL);
 		CVar(TargetLine, "Target line", false, VISUAL);
+		CVar(TargetHUD, "Target HUD", false, VISUAL);
 		CVar(TargetLockKey, "Target lock key", VK_XBUTTON1, VISUAL | NOBIND);
 	NAMESPACE_END(ESP)
 
