@@ -783,6 +783,7 @@ NAMESPACE_BEGIN(Vars)
 			CVar(AcceptItemDrops, "Auto accept item drops", false);
 			CVar(AutoUber, "Auto uber", false);
 			CVar(AutoUberHealth, "Auto uber health", 35.f, VISUAL | SLIDER_MIN | SLIDER_PRECISION, 5.f, 100.f, 5.f);
+			CVar(AutoUberTeam, "Auto uber for teammates", false);
 			CVar(QuickUnscope, "Quick unscope", false);
 			CVar(QuickUnscopeDelay, "Quick unscope delay", 0.35f, VISUAL | SLIDER_MIN | SLIDER_PRECISION, 0.1f, 1.f, 0.05f);
 			CVar(AutoReload, "Auto reload", false);

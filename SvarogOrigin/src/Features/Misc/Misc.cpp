@@ -164,6 +164,32 @@ void CMisc::AutoUber(CTFPlayer* pLocal, CUserCmd* pCmd)
 			flRatio = std::min(flRatio, pTarget->m_iHealth() / float(std::max(1, pTarget->GetMaxHealth())));
 	}
 
+	if (Vars::Misc::Automation::AutoUberTeam.Value && flRatio > flThreshold)
+	{
+		const Vec3 vEye = pLocal->GetEyePosition();
+		for (int i = 1; i <= I::EngineClient->GetMaxClients(); i++)
+		{
+			auto pEnt = I::ClientEntityList->GetClientEntity(i);
+			if (!pEnt)
+				continue;
+			auto pMate = pEnt->As<CTFPlayer>();
+			if (!pMate || pMate == pLocal || !pMate->IsAlive() || pMate->IsDormant()
+				|| pMate->m_iTeamNum() != pLocal->m_iTeamNum())
+				continue;
+
+			const Vec3 vCenter = pMate->GetCenter();
+			if ((vCenter - vEye).Length() > 350.f || !SDK::VisPos(pLocal, pMate, vEye, vCenter))
+				continue;
+
+			const float flMateRatio = pMate->m_iHealth() / float(std::max(1, pMate->GetMaxHealth()));
+			if (flMateRatio <= flThreshold)
+			{
+				flRatio = flMateRatio;
+				break;
+			}
+		}
+	}
+
 	if (flRatio <= flThreshold || pLocal->InCond(TF_COND_BURNING))
 	{
 		pCmd->buttons |= IN_ATTACK2;

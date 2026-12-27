@@ -1573,6 +1573,7 @@ void CMenu::MenuMisc(int iTab)
 					PushTransparent(!Vars::Misc::Automation::AutoUber.Value);
 					{
 						FSlider(Vars::Misc::Automation::AutoUberHealth, FSliderEnum::Right);
+						FToggle(Vars::Misc::Automation::AutoUberTeam, FToggleEnum::Left);
 					}
 					PopTransparent();
 					FToggle(Vars::Misc::Automation::QuickUnscope, FToggleEnum::Left);
