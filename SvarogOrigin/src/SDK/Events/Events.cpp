@@ -63,8 +63,9 @@ void CEventListener::FireGameEvent(IGameEvent* pEvent)
 			if (auto pLocal = H::Entities.GetLocal())
 			{
 				const int iAttacker = I::EngineClient->GetPlayerForUserID(pEvent->GetInt("attacker"));
-				if (auto pAttacker = I::ClientEntityList->GetClientEntity(iAttacker))
-					G::DamageAngle = Math::VectorAngles(pAttacker->GetCenter() - pLocal->GetEyePosition()).y;
+				if (auto pEnt = I::ClientEntityList->GetClientEntity(iAttacker))
+					if (auto pAttacker = pEnt->As<CBaseEntity>())
+						G::DamageAngle = Math::VectorAngles(pAttacker->GetCenter() - pLocal->GetEyePosition()).y;
 			}
 		}
 
