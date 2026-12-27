@@ -246,8 +246,9 @@ void CMenu::DrawMenu()
 				H::Draw.Scale(3), F::Render.Accent);
 
 			const std::string sCheat = !Vars::Menu::CheatTitle.Value.empty() ? Vars::Menu::CheatTitle.Value : "SvarogOrigin";
-			const std::string sInfo = std::format("{} {}   ·   {}   ·   {}   ·   cfg: {}",
-				sCheat, SVAROG_VERSION, SvarogUser::GetName(), SvarogUser::GetTimeString(), F::Configs.m_sCurrentConfig);
+			const std::string sFPS = Vars::Menu::ShowFPS.Value ? std::format("   ·   {} FPS", int(GetIO().Framerate)) : "";
+			const std::string sInfo = std::format("{} {}   ·   {}   ·   {}   ·   cfg: {}{}",
+				sCheat, SVAROG_VERSION, SvarogUser::GetName(), SvarogUser::GetTimeString(), F::Configs.m_sCurrentConfig, sFPS);
 			SetCursorPos({ H::Draw.Scale(30), flFootY + (flFooter - H::Draw.Scale(14)) * 0.5f });
 			PushStyleColor(ImGuiCol_Text, F::Render.Inactive.Value);
 			PushFont(F::Render.FontSmall);
@@ -1271,6 +1272,7 @@ void CMenu::MenuVisuals(int iTab)
 						FSlider(Vars::Visuals::UI::CrosshairGap, FSliderEnum::Right);
 						FSlider(Vars::Visuals::UI::CrosshairThickness, FSliderEnum::Left);
 						FColorPicker(Vars::Visuals::UI::CrosshairColor, FColorPickerEnum::Right);
+						FColorPicker(Vars::Visuals::UI::CrosshairTargetColor);
 					}
 					PopTransparent();
 					FToggle(Vars::Visuals::UI::HitMarker, FToggleEnum::Left);
@@ -1457,6 +1459,7 @@ void CMenu::MenuVisuals(int iTab)
 				{
 					FDropdown(Vars::Menu::Indicators);
 					FToggle(Vars::Menu::Watermark);
+					FToggle(Vars::Menu::ShowFPS, FToggleEnum::Right);
 					if (FSlider(Vars::Menu::Scale))
 						H::Fonts.Reload();
 					if (FToggle(Vars::Menu::CheapText))
@@ -4458,8 +4461,9 @@ void CMenu::Render()
 	if (Vars::Menu::Watermark.Value && !m_bIsOpen && !SDK::CleanScreenshot())
 	{
 		const std::string sCheat = !Vars::Menu::CheatTitle.Value.empty() ? Vars::Menu::CheatTitle.Value : "SvarogOrigin";
-		const std::string sInfo = std::format("{} {} · {} · {} · cfg: {}",
-			sCheat, SVAROG_VERSION, SvarogUser::GetName(), SvarogUser::GetTimeString(), F::Configs.m_sCurrentConfig);
+		const std::string sFPS = Vars::Menu::ShowFPS.Value ? std::format(" · {} FPS", int(GetIO().Framerate)) : "";
+		const std::string sInfo = std::format("{} {} · {} · {} · cfg: {}{}",
+			sCheat, SVAROG_VERSION, SvarogUser::GetName(), SvarogUser::GetTimeString(), F::Configs.m_sCurrentConfig, sFPS);
 		AddDraggable("Watermark", Vars::Menu::WatermarkDisplay, true, { H::Draw.Scale(280), H::Draw.Scale(30) }, sInfo.c_str());
 	}
 	DrawBinds();

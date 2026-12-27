@@ -191,6 +191,7 @@ NAMESPACE_BEGIN(Vars)
 		CVar(HealthDisplay, "Health display", DragBox_t(), VISUAL | NOBIND);
 		CVar(UberDisplay, "Uber display", DragBox_t(), VISUAL | NOBIND);
 		CVar(Watermark, "In-game watermark", false, VISUAL);
+		CVar(ShowFPS, "Show FPS", false, VISUAL);
 		CVar(WatermarkDisplay, "Watermark display", DragBox_t(100, 100), VISUAL | NOBIND);
 
 		CVar(Scale, "Scale", 1.f, NOBIND | SLIDER_MIN | SLIDER_PRECISION | SLIDER_NOAUTOUPDATE, 0.75f, 2.f, 0.25f);
@@ -553,6 +554,7 @@ NAMESPACE_BEGIN(Vars)
 			CVar(CrosshairGap, "Crosshair gap", 3.f, VISUAL | SLIDER_MIN | SLIDER_PRECISION, 0.f, 20.f, 1.f);
 			CVar(CrosshairThickness, "Crosshair thickness", 2.f, VISUAL | SLIDER_MIN | SLIDER_PRECISION, 1.f, 6.f, 0.5f);
 			CVar(CrosshairColor, "Crosshair color", Color_t(245, 245, 250, 235), VISUAL);
+			CVar(CrosshairTargetColor, "Crosshair target color", Color_t(255, 95, 95, 245), VISUAL);
 			CVar(HitMarker, "Hit marker", false, VISUAL);
 			CVar(HitMarkerDamage, "Hit marker damage", false, VISUAL);
 			CVar(HitMarkerColor, "Hit marker color", Color_t(255, 225, 160, 240), VISUAL);

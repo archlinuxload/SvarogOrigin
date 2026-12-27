@@ -423,7 +423,9 @@ void CRender::DrawCustomCrosshair()
 	const float flSize = Vars::Visuals::UI::CrosshairSize.Value * flScale;
 	const float flGap = Vars::Visuals::UI::CrosshairGap.Value * flScale;
 	const float flThick = std::max(1.f, Vars::Visuals::UI::CrosshairThickness.Value * flScale);
-	const ImU32 uColor = ColorByteToInt(Vars::Visuals::UI::CrosshairColor.Value);
+	const bool bOnTarget = G::AimTarget.m_iEntIndex
+		&& std::abs(G::AimTarget.m_iTickCount - I::GlobalVars->tickcount) <= G::AimTarget.m_iDuration;
+	const ImU32 uColor = ColorByteToInt(bOnTarget ? Vars::Visuals::UI::CrosshairTargetColor.Value : Vars::Visuals::UI::CrosshairColor.Value);
 	const ImU32 uOutline = IM_COL32(0, 0, 0, 170);
 
 	auto fLine = [&](const ImVec2& vA, const ImVec2& vB)
