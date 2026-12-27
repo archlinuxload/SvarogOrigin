@@ -14,6 +14,7 @@ public:
 	void LoadFonts();
 	void LoadStyle();
 	void DrawLoading();
+	void DrawCustomCrosshair();
 
 	float GetRainbowPhase() const;
 	ImColor RainbowColor(float flOffset = 0.f, float flAlpha = 1.f) const;

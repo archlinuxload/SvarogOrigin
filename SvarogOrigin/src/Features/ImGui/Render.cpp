@@ -16,6 +16,7 @@
 #include "Fonts/Roboto/RobotoBlack.h"
 #include "Menu/Menu.h"
 #include "Menu/Components.h"
+#include "../../Spectate/Spectate.h"
 
 void CRender::Render(IDirect3DDevice9* pDevice)
 {
@@ -40,6 +41,7 @@ void CRender::Render(IDirect3DDevice9* pDevice)
 	ImGui::NewFrame();
 
 	F::Menu.Render();
+	DrawCustomCrosshair();
 	DrawLoading();
 
 	ImGui::EndFrame();
@@ -399,6 +401,60 @@ void CRender::DrawLoading()
 		pDrawList->AddRectFilled(vPillMin, vPillMax, fCol(1.f, 1.f, 1.f, 0.045f * flInfoAlpha), flPillH * 0.5f);
 		pDrawList->AddRect(vPillMin, vPillMax, fCol(1.f, 1.f, 1.f, 0.07f * flInfoAlpha), flPillH * 0.5f, 0, 1.f * flScale);
 		pDrawList->AddText(pInfoFont, flPx, { flCx - vInfoSize.x * 0.5f, vPillMin.y + (flPillH - vInfoSize.y) * 0.5f }, fCol(0.70f, 0.73f, 0.80f, flInfoAlpha), sInfo.c_str());
+	}
+}
+
+void CRender::DrawCustomCrosshair()
+{
+	using namespace ImGui;
+
+	if (!Vars::Visuals::UI::CrosshairStyle.Value || F::Menu.m_bIsOpen || SDK::CleanScreenshot() || I::EngineVGui->IsGameUIVisible())
+		return;
+
+	auto pLocal = H::Entities.GetLocal();
+	if (!pLocal || !pLocal->IsAlive() || F::Spectate.HasTarget())
+		return;
+
+	ImDrawList* pDrawList = GetForegroundDrawList();
+	const ImVec2 vCenter = GetIO().DisplaySize * 0.5f;
+	const float flScale = H::Draw.Scale();
+	const float flSize = Vars::Visuals::UI::CrosshairSize.Value * flScale;
+	const float flGap = Vars::Visuals::UI::CrosshairGap.Value * flScale;
+	const float flThick = std::max(1.f, Vars::Visuals::UI::CrosshairThickness.Value * flScale);
+	const ImU32 uColor = ColorByteToInt(Vars::Visuals::UI::CrosshairColor.Value);
+	const ImU32 uOutline = IM_COL32(0, 0, 0, 170);
+
+	auto fLine = [&](const ImVec2& vA, const ImVec2& vB)
+	{
+		pDrawList->AddLine(vA, vB, uOutline, flThick + 2.f);
+		pDrawList->AddLine(vA, vB, uColor, flThick);
+	};
+
+	switch (Vars::Visuals::UI::CrosshairStyle.Value)
+	{
+	case Vars::Visuals::UI::CrosshairStyleEnum::Plus:
+		fLine({ vCenter.x - flGap - flSize, vCenter.y }, { vCenter.x - flGap, vCenter.y });
+		fLine({ vCenter.x + flGap, vCenter.y }, { vCenter.x + flGap + flSize, vCenter.y });
+		fLine({ vCenter.x, vCenter.y - flGap - flSize }, { vCenter.x, vCenter.y - flGap });
+		fLine({ vCenter.x, vCenter.y + flGap }, { vCenter.x, vCenter.y + flGap + flSize });
+		break;
+	case Vars::Visuals::UI::CrosshairStyleEnum::Dot:
+		pDrawList->AddCircleFilled(vCenter, flThick * 1.6f + 1.f, uOutline, 16);
+		pDrawList->AddCircleFilled(vCenter, flThick * 1.2f, uColor, 16);
+		break;
+	case Vars::Visuals::UI::CrosshairStyleEnum::Cross:
+	{
+		const float d = (flGap + flSize) * 0.7071f, g = flGap * 0.7071f;
+		fLine({ vCenter.x - d, vCenter.y - d }, { vCenter.x - g, vCenter.y - g });
+		fLine({ vCenter.x + g, vCenter.y + g }, { vCenter.x + d, vCenter.y + d });
+		fLine({ vCenter.x - d, vCenter.y + d }, { vCenter.x - g, vCenter.y + g });
+		fLine({ vCenter.x + g, vCenter.y - g }, { vCenter.x + d, vCenter.y - d });
+		break;
+	}
+	case Vars::Visuals::UI::CrosshairStyleEnum::Circle:
+		pDrawList->AddCircle(vCenter, flGap + flSize * 0.5f, uOutline, 32, flThick + 2.f);
+		pDrawList->AddCircle(vCenter, flGap + flSize * 0.5f, uColor, 32, flThick);
+		break;
 	}
 }
 

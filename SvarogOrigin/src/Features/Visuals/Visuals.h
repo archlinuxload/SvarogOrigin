@@ -52,6 +52,7 @@ public:
 	void OverrideWorldTextures();
 	void Modulate();
 	void RestoreWorldModulation();
+	void RestoreViewmodelFOV();
 
 	void CreateMove(CTFPlayer* pLocal, CTFWeaponBase* pWeapon);
 	void LocalAnimations(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, CUserCmd* pCmd, bool bSendPacket);

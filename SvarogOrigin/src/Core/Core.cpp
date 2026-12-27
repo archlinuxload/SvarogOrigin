@@ -530,6 +530,7 @@ void CCore::Unload()
 	H::ConVars.FindVar("cl_wpn_sway_interp")->SetValue(0.f);
 	H::ConVars.FindVar("cl_wpn_sway_scale")->SetValue(0.f);
 	F::Visuals.RestoreWorldModulation();
+	F::Visuals.RestoreViewmodelFOV();
 	if (auto pLocal = H::Entities.GetLocal())
 	{
 		if (F::Spectate.HasTarget())

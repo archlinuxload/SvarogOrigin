@@ -156,7 +156,7 @@ void CMisc::AutoUber(CTFPlayer* pLocal, CUserCmd* pCmd)
 
 void CMisc::AutoScope(CTFPlayer* pLocal, CUserCmd* pCmd)
 {
-	if (!Vars::Misc::Automation::AutoScope.Value)
+	if (!Vars::Misc::Automation::QuickUnscope.Value)
 		return;
 
 	auto pWeapon = H::Entities.GetWeapon();
@@ -170,13 +170,8 @@ void CMisc::AutoScope(CTFPlayer* pLocal, CUserCmd* pCmd)
 	if (G::Attacking == 1)
 		flLastShot = I::GlobalVars->curtime;
 
-	if (Vars::Misc::Automation::AutoUnscope.Value && I::GlobalVars->curtime < flLastShot + 0.35f)
-	{
+	if (I::GlobalVars->curtime < flLastShot + 0.35f)
 		pCmd->buttons &= ~IN_ATTACK2;
-		return;
-	}
-
-	pCmd->buttons |= IN_ATTACK2;
 }
 
 void CMisc::AutoStrafe(CTFPlayer* pLocal, CUserCmd* pCmd)

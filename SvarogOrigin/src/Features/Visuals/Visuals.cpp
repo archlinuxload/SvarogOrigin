@@ -549,6 +549,27 @@ void CVisuals::FOV(CTFPlayer* pLocal, CViewSetup* pView)
 		pLocal->m_iDefaultFOV() = ceilf(std::max(flRegularOverride, flRegularFOV));
 		default_fov->SetValue(pLocal->m_iDefaultFOV());
 	}
+
+	/* independent viewmodel FOV */
+	if (auto pVMFOV = H::ConVars.FindVar("viewmodel_fov"))
+	{
+		static bool bStored = false;
+		static float flOriginal = 70.f;
+		if (!bStored)
+			flOriginal = pVMFOV->GetFloat(), bStored = true;
+		pVMFOV->SetValue(Vars::Visuals::Viewmodel::FOV.Value > 0.f ? Vars::Visuals::Viewmodel::FOV.Value : flOriginal);
+	}
+}
+
+void CVisuals::RestoreViewmodelFOV()
+{
+	if (auto pVMFOV = H::ConVars.FindVar("viewmodel_fov"))
+	{
+		static bool bStored = false;
+		static float flOriginal = 70.f;
+		if (bStored)
+			pVMFOV->SetValue(flOriginal), bStored = false;
+	}
 }
 
 void CVisuals::ThirdPerson(CTFPlayer* pLocal, CViewSetup* pView)

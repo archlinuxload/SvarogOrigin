@@ -1256,6 +1256,15 @@ void CMenu::MenuVisuals(int iTab)
 						FSlider(Vars::Visuals::UI::AspectRatio);
 					}
 					PopTransparent();
+					FDropdown(Vars::Visuals::UI::CrosshairStyle);
+					PushTransparent(!Vars::Visuals::UI::CrosshairStyle.Value);
+					{
+						FSlider(Vars::Visuals::UI::CrosshairSize, FSliderEnum::Left);
+						FSlider(Vars::Visuals::UI::CrosshairGap, FSliderEnum::Right);
+						FSlider(Vars::Visuals::UI::CrosshairThickness, FSliderEnum::Left);
+						FColorPicker(Vars::Visuals::UI::CrosshairColor, FColorPickerEnum::Right);
+					}
+					PopTransparent();
 					FToggle(Vars::Visuals::UI::RevealScoreboard, FToggleEnum::Left);
 					FToggle(Vars::Visuals::UI::ScoreboardUtility, FToggleEnum::Right);
 					FToggle(Vars::Visuals::UI::ScoreboardColors, FToggleEnum::Left);
@@ -1346,6 +1355,7 @@ void CMenu::MenuVisuals(int iTab)
 						FSlider(Vars::Visuals::Viewmodel::TextureGridScale);
 					}
 					PopTransparent();
+					FSlider(Vars::Visuals::Viewmodel::FOV);
 				} EndSection();
 				if (Section("World"))
 				{
@@ -1528,12 +1538,7 @@ void CMenu::MenuMisc(int iTab)
 						FSlider(Vars::Misc::Automation::AutoUberHealth, FSliderEnum::Right);
 					}
 					PopTransparent();
-					FToggle(Vars::Misc::Automation::AutoScope, FToggleEnum::Left);
-					PushTransparent(!Vars::Misc::Automation::AutoScope.Value);
-					{
-						FToggle(Vars::Misc::Automation::AutoUnscope, FToggleEnum::Right);
-					}
-					PopTransparent();
+					FToggle(Vars::Misc::Automation::QuickUnscope, FToggleEnum::Left);
 				} EndSection();
 				if (Section("Mann vs. Machine", 8))
 				{

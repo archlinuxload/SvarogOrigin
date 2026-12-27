@@ -539,6 +539,13 @@ NAMESPACE_BEGIN(Vars)
 			CVar(FieldOfView, "Field of view## FOV", 0.f, VISUAL | SLIDER_MIN | SLIDER_PRECISION, 0.f, 160.f, 5.f);
 			CVar(ZoomFieldOfView, "Zoomed field of view## Zoomed FOV", 0.f, VISUAL | SLIDER_MIN | SLIDER_PRECISION, 0.f, 160.f, 5.f);
 			CVar(AspectRatio, "Screen stretch", 0.f, VISUAL | SLIDER_MIN | SLIDER_PRECISION, 0.f, 5.f, 0.05f);
+			CVarEnum(CrosshairStyle, "Custom crosshair", 0, VISUAL, nullptr,
+				VA_LIST("Off", "Plus", "Dot", "Cross", "Circle"),
+				Off, Plus, Dot, Cross, Circle);
+			CVar(CrosshairSize, "Crosshair size", 8.f, VISUAL | SLIDER_MIN | SLIDER_PRECISION, 2.f, 30.f, 1.f);
+			CVar(CrosshairGap, "Crosshair gap", 3.f, VISUAL | SLIDER_MIN | SLIDER_PRECISION, 0.f, 20.f, 1.f);
+			CVar(CrosshairThickness, "Crosshair thickness", 2.f, VISUAL | SLIDER_MIN | SLIDER_PRECISION, 1.f, 6.f, 0.5f);
+			CVar(CrosshairColor, "Crosshair color", Color_t(245, 245, 250, 235), VISUAL);
 			CVar(RevealScoreboard, "Reveal scoreboard", false, VISUAL);
 			CVar(ScoreboardUtility, "Scoreboard utility", false);
 			CVar(ScoreboardColors, "Scoreboard colors", false, VISUAL);
@@ -605,6 +612,7 @@ NAMESPACE_BEGIN(Vars)
 			CVarValues(HandTexture, "Hand texture", std::string("Default"), VISUAL | DROPDOWN_CUSTOM, nullptr,
 				"Default", "Pure", "Flat", "Grid", "Grid + Flat");
 			CVar(TextureGridScale, "Texture grid scale", 16.f, VISUAL | SLIDER_MIN | SLIDER_PRECISION, 8.f, 48.f, 2.f);
+			CVar(FOV, "Viewmodel FOV", 0.f, VISUAL | SLIDER_MIN | SLIDER_PRECISION, 0.f, 120.f, 5.f);
 		NAMESPACE_END(Viewmodel)
 
 		NAMESPACE_BEGIN(World)
@@ -755,8 +763,7 @@ NAMESPACE_BEGIN(Vars)
 			CVar(AcceptItemDrops, "Auto accept item drops", false);
 			CVar(AutoUber, "Auto uber", false);
 			CVar(AutoUberHealth, "Auto uber health", 35.f, VISUAL | SLIDER_MIN | SLIDER_PRECISION, 5.f, 100.f, 5.f);
-			CVar(AutoScope, "Auto scope", false);
-			CVar(AutoUnscope, "Auto unscope after shot", true);
+			CVar(QuickUnscope, "Quick unscope", false);
 		NAMESPACE_END(Automation)
 
 		NAMESPACE_BEGIN(Exploits)
