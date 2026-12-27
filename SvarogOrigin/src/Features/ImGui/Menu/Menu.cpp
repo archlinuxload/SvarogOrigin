@@ -1063,9 +1063,10 @@ void CMenu::MenuVisuals(int iTab)
 				if (Section("Target", 8))
 				{
 					FToggle(Vars::ESP::TargetSelect, FToggleEnum::Left);
-					FTooltip("Middle-click an ESP box to lock the target, right-click to clear");
+					FTooltip("Middle-click an ESP box, or press Target lock key, to lock the target; right-click to clear");
 					if (FButton("Clear target", FButtonEnum::Right | FButtonEnum::SameLine))
 						G::SelectedTarget = 0;
+					FKeybind(Vars::ESP::TargetLockKey);
 					PushTransparent(!Vars::ESP::TargetSelect.Value);
 					{
 						FToggle(Vars::ESP::TargetLine);

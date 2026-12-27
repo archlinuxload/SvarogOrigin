@@ -1,5 +1,6 @@
 #include "Misc.h"
 
+#include "../../Core/Core.h"
 #include "../Backtrack/Backtrack.h"
 #include "../Ticks/Ticks.h"
 #include "../Players/PlayerUtils.h"
@@ -18,6 +19,7 @@ void CMisc::RunPre(CTFPlayer* pLocal, CUserCmd* pCmd)
 		|| pLocal->IsTaunting() || pLocal->InCond(TF_COND_SHIELD_CHARGE))
 		return;
 
+	TargetLock(pLocal);
 	AutoUber(pLocal, pCmd);
 	AutoScope(pLocal, pCmd);
 	AutoReload(pLocal, pCmd);
@@ -283,6 +285,51 @@ void CMisc::AutoRespawn(CTFPlayer* pLocal, CUserCmd* pCmd)
 		return;
 
 	pCmd->buttons |= IN_ATTACK;
+}
+
+void CMisc::TargetLock(CTFPlayer* pLocal)
+{
+	if (!Vars::ESP::TargetSelect.Value || !U::KeyHandler.Pressed(Vars::ESP::TargetLockKey.Value))
+		return;
+
+	if (G::SelectedTarget)
+	{
+		G::SelectedTarget = 0;
+		return;
+	}
+
+	const Vec3 vEye = pLocal->GetEyePosition();
+	const Vec3 vAngles = I::EngineClient->GetViewAngles();
+	float flBestDelta = 18.f;
+	int iBest = 0;
+
+	for (int i = 1; i <= I::EngineClient->GetMaxClients(); i++)
+	{
+		auto pEnt = I::ClientEntityList->GetClientEntity(i);
+		if (!pEnt)
+			continue;
+		auto pPlayer = pEnt->As<CTFPlayer>();
+		if (!pPlayer || pPlayer == pLocal || !pPlayer->IsAlive() || pPlayer->IsDormant()
+			|| !SDK::FriendlyFire() && pLocal->m_iTeamNum() == pPlayer->m_iTeamNum())
+			continue;
+
+		const Vec3 vCenter = pPlayer->GetCenter();
+		if (!SDK::VisPos(pLocal, pPlayer, vEye, vCenter))
+			continue;
+
+		const Vec3 vTo = Math::CalcAngle(vEye, vCenter);
+		const float flDelta = fabsf(Math::NormalizeAngle(vTo.y - vAngles.y))
+			+ fabsf(Math::NormalizeAngle(vTo.x - vAngles.x));
+		if (flDelta < flBestDelta)
+			flBestDelta = flDelta, iBest = i;
+	}
+
+	if (iBest)
+	{
+		G::SelectedTarget = iBest;
+		if (Vars::Misc::Sound::LockSound.Value)
+			SvarogAudio::PlayLock();
+	}
 }
 
 void CMisc::AutoStrafe(CTFPlayer* pLocal, CUserCmd* pCmd)
