@@ -16,7 +16,7 @@
 #include "Fonts/Roboto/RobotoBlack.h"
 #include "Menu/Menu.h"
 #include "Menu/Components.h"
-#include "../../Spectate/Spectate.h"
+#include "../Spectate/Spectate.h"
 
 void CRender::Render(IDirect3DDevice9* pDevice)
 {
