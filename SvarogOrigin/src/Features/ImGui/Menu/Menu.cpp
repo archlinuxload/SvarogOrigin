@@ -246,7 +246,8 @@ void CMenu::DrawMenu()
 				H::Draw.Scale(3), F::Render.Accent);
 
 			const std::string sCheat = !Vars::Menu::CheatTitle.Value.empty() ? Vars::Menu::CheatTitle.Value : "SvarogOrigin";
-			const std::string sInfo = std::format("{} {}   ·   {}   ·   {}", sCheat, SVAROG_VERSION, SvarogUser::GetName(), SvarogUser::GetTimeString());
+			const std::string sInfo = std::format("{} {}   ·   {}   ·   {}   ·   cfg: {}",
+				sCheat, SVAROG_VERSION, SvarogUser::GetName(), SvarogUser::GetTimeString(), F::Configs.m_sCurrentConfig);
 			SetCursorPos({ H::Draw.Scale(30), flFootY + (flFooter - H::Draw.Scale(14)) * 0.5f });
 			PushStyleColor(ImGuiCol_Text, F::Render.Inactive.Value);
 			PushFont(F::Render.FontSmall);
@@ -4443,7 +4444,8 @@ void CMenu::Render()
 	if (Vars::Menu::Watermark.Value && !m_bIsOpen && !SDK::CleanScreenshot())
 	{
 		const std::string sCheat = !Vars::Menu::CheatTitle.Value.empty() ? Vars::Menu::CheatTitle.Value : "SvarogOrigin";
-		const std::string sInfo = std::format("{} {} · {} · {}", sCheat, SVAROG_VERSION, SvarogUser::GetName(), SvarogUser::GetTimeString());
+		const std::string sInfo = std::format("{} {} · {} · {} · cfg: {}",
+			sCheat, SVAROG_VERSION, SvarogUser::GetName(), SvarogUser::GetTimeString(), F::Configs.m_sCurrentConfig);
 		AddDraggable("Watermark", Vars::Menu::WatermarkDisplay, true, { H::Draw.Scale(280), H::Draw.Scale(30) }, sInfo.c_str());
 	}
 	DrawBinds();

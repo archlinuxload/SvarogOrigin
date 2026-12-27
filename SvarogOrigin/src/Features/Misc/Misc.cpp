@@ -159,7 +159,7 @@ void CMisc::AutoUber(CTFPlayer* pLocal, CUserCmd* pCmd)
 			flRatio = std::min(flRatio, pTarget->m_iHealth() / float(std::max(1, pTarget->GetMaxHealth())));
 	}
 
-	if (flRatio <= flThreshold)
+	if (flRatio <= flThreshold || pLocal->InCond(TF_COND_BURNING))
 	{
 		pCmd->buttons |= IN_ATTACK2;
 		if (!bPopped)

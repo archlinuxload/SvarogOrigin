@@ -5,7 +5,7 @@
 #include <fstream>
 #include <string>
 
-#define SVAROG_VERSION "v3.5"
+#define SVAROG_VERSION "v3.6"
 
 namespace SvarogAudio
 {
