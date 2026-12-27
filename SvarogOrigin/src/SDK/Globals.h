@@ -113,6 +113,7 @@ namespace G
 	inline HitMarker_t HitMarker = {};
 	inline float DamageTime = -10.f;
 	inline int LastDamage = 0;
+	inline float DamageAngle = 0.f;
 
 	inline bool SilentAngles = false;
 	inline bool PSilentAngles = false;

@@ -556,6 +556,9 @@ NAMESPACE_BEGIN(Vars)
 			CVar(HitMarker, "Hit marker", false, VISUAL);
 			CVar(HitMarkerDamage, "Hit marker damage", false, VISUAL);
 			CVar(HitMarkerColor, "Hit marker color", Color_t(255, 225, 160, 240), VISUAL);
+			CVar(DamageIndicator, "Damage direction", false, VISUAL);
+			CVar(DamageIndicatorColor, "Damage direction color", Color_t(255, 80, 80, 210), VISUAL);
+			CVar(LowHealthVignette, "Low health vignette", false, VISUAL);
 			CVar(RevealScoreboard, "Reveal scoreboard", false, VISUAL);
 			CVar(ScoreboardUtility, "Scoreboard utility", false);
 			CVar(ScoreboardColors, "Scoreboard colors", false, VISUAL);

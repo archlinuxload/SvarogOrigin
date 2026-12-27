@@ -16,6 +16,7 @@ public:
 	void DrawLoading();
 	void DrawCustomCrosshair();
 	void DrawHitMarker();
+	void DrawDamageVignette();
 
 	float GetRainbowPhase() const;
 	ImColor RainbowColor(float flOffset = 0.f, float flAlpha = 1.f) const;

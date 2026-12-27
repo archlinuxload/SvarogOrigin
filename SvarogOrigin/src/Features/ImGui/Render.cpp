@@ -43,6 +43,7 @@ void CRender::Render(IDirect3DDevice9* pDevice)
 	F::Menu.Render();
 	DrawCustomCrosshair();
 	DrawHitMarker();
+	DrawDamageVignette();
 	DrawLoading();
 
 	ImGui::EndFrame();
@@ -491,6 +492,54 @@ void CRender::DrawHitMarker()
 		ImFont* pFont = FontBold ? FontBold : GetFont();
 		const ImVec2 vSize = pFont->CalcTextSizeA(14.f * flScale, FLT_MAX, 0.f, sDamage.c_str());
 		pDrawList->AddText(pFont, 14.f * flScale, { vCenter.x - vSize.x * 0.5f, vCenter.y + flGap + flLen + 4.f * flScale }, uColor, sDamage.c_str());
+	}
+}
+
+void CRender::DrawDamageVignette()
+{
+	using namespace ImGui;
+
+	if (F::Menu.m_bIsOpen || SDK::CleanScreenshot() || I::EngineVGui->IsGameUIVisible())
+		return;
+
+	auto pLocal = H::Entities.GetLocal();
+	if (!pLocal || !pLocal->IsAlive())
+		return;
+
+	const ImVec2 vDisplay = GetIO().DisplaySize;
+	ImDrawList* pDrawList = GetForegroundDrawList();
+	const float flScale = std::clamp(std::min(vDisplay.x / 1920.f, vDisplay.y / 1080.f), 0.5f, 3.f);
+
+	if (Vars::Visuals::UI::LowHealthVignette.Value)
+	{
+		const float flHP = pLocal->m_iHealth() / float(std::max(1, pLocal->GetMaxHealth()));
+		if (flHP < 0.35f)
+		{
+			const float flPulse = std::clamp((1.f - flHP / 0.35f) * (0.22f + 0.08f * sinf(GetTime() * 5.f)), 0.f, 0.35f);
+			const ImU32 uEdge = IM_COL32(190, 20, 25, int(flPulse * 255.f));
+			const float flThick = 56.f * flScale;
+			pDrawList->AddRectFilledMultiColor({ 0.f, 0.f }, { vDisplay.x, flThick }, uEdge, uEdge, 0, 0);
+			pDrawList->AddRectFilledMultiColor({ 0.f, vDisplay.y - flThick }, vDisplay, 0, 0, uEdge, uEdge);
+			pDrawList->AddRectFilledMultiColor({ 0.f, 0.f }, { flThick, vDisplay.y }, uEdge, 0, 0, uEdge);
+			pDrawList->AddRectFilledMultiColor({ vDisplay.x - flThick, 0.f }, vDisplay, 0, uEdge, uEdge, 0);
+		}
+	}
+
+	if (Vars::Visuals::UI::DamageIndicator.Value)
+	{
+		const float flAge = I::GlobalVars->curtime - G::DamageTime;
+		if (flAge >= 0.f && flAge < 0.7f)
+		{
+			Color_t tColor = Vars::Visuals::UI::DamageIndicatorColor.Value;
+			tColor.a = byte(tColor.a * (1.f - flAge / 0.7f));
+			const float flRelative = Math::NormalizeAngle(G::DamageAngle - I::EngineClient->GetViewAngles().y);
+			const float flScreenAngle = flRelative - 90.f;
+			const float flSpan = 22.f;
+			const float flRadius = std::min(vDisplay.x, vDisplay.y) * 0.22f;
+			pDrawList->PathArcTo(vDisplay * 0.5f, flRadius,
+				IM_PI * (flScreenAngle - flSpan) / 180.f, IM_PI * (flScreenAngle + flSpan) / 180.f, 24);
+			pDrawList->PathStroke(ColorByteToInt(tColor), ImDrawFlags_None, 4.f * flScale);
+		}
 	}
 }
 

@@ -1280,6 +1280,13 @@ void CMenu::MenuVisuals(int iTab)
 						FColorPicker(Vars::Visuals::UI::HitMarkerColor);
 					}
 					PopTransparent();
+					FToggle(Vars::Visuals::UI::DamageIndicator, FToggleEnum::Left);
+					PushTransparent(!Vars::Visuals::UI::DamageIndicator.Value);
+					{
+						FColorPicker(Vars::Visuals::UI::DamageIndicatorColor, FColorPickerEnum::Right);
+					}
+					PopTransparent();
+					FToggle(Vars::Visuals::UI::LowHealthVignette);
 					FToggle(Vars::Visuals::UI::RevealScoreboard, FToggleEnum::Left);
 					FToggle(Vars::Visuals::UI::ScoreboardUtility, FToggleEnum::Right);
 					FToggle(Vars::Visuals::UI::ScoreboardColors, FToggleEnum::Left);

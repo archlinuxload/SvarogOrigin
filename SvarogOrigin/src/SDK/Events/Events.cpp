@@ -60,6 +60,12 @@ void CEventListener::FireGameEvent(IGameEvent* pEvent)
 		{
 			G::DamageTime = I::GlobalVars->curtime;
 			G::LastDamage = pEvent->GetInt("damageamount");
+			if (auto pLocal = H::Entities.GetLocal())
+			{
+				const int iAttacker = I::EngineClient->GetPlayerForUserID(pEvent->GetInt("attacker"));
+				if (auto pAttacker = I::ClientEntityList->GetClientEntity(iAttacker))
+					G::DamageAngle = Math::VectorAngles(pAttacker->GetCenter() - pLocal->GetEyePosition()).y;
+			}
 		}
 
 		if (I::EngineClient->GetPlayerForUserID(pEvent->GetInt("attacker")) == I::EngineClient->GetLocalPlayer()
