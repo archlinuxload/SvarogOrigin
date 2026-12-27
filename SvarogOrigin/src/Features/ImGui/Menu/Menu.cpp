@@ -1447,6 +1447,7 @@ void CMenu::MenuVisuals(int iTab)
 				if (Section("Indicators"))
 				{
 					FDropdown(Vars::Menu::Indicators);
+					FToggle(Vars::Menu::Watermark);
 					if (FSlider(Vars::Menu::Scale))
 						H::Fonts.Reload();
 					if (FToggle(Vars::Menu::CheapText))
@@ -4432,6 +4433,12 @@ void CMenu::Render()
 	{
 		ActiveMap.clear();
 		m_bWindowHovered = false;
+	}
+	if (Vars::Menu::Watermark.Value && !m_bIsOpen && !SDK::CleanScreenshot())
+	{
+		const std::string sCheat = !Vars::Menu::CheatTitle.Value.empty() ? Vars::Menu::CheatTitle.Value : "SvarogOrigin";
+		const std::string sInfo = std::format("{} {} · {} · {}", sCheat, SVAROG_VERSION, SvarogUser::GetName(), SvarogUser::GetTimeString());
+		AddDraggable("Watermark", Vars::Menu::WatermarkDisplay, true, { H::Draw.Scale(280), H::Draw.Scale(30) }, sInfo.c_str());
 	}
 	DrawBinds();
 	F::Notifications.Draw();
