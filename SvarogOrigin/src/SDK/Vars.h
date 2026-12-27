@@ -192,6 +192,7 @@ NAMESPACE_BEGIN(Vars)
 		CVar(UberDisplay, "Uber display", DragBox_t(), VISUAL | NOBIND);
 		CVar(Watermark, "In-game watermark", false, VISUAL);
 		CVar(ShowFPS, "Show FPS", false, VISUAL);
+		CVar(QuickSaveKey, "Quick save key", VK_F9, VISUAL | NOBIND);
 		CVar(WatermarkDisplay, "Watermark display", DragBox_t(100, 100), VISUAL | NOBIND);
 
 		CVar(Scale, "Scale", 1.f, NOBIND | SLIDER_MIN | SLIDER_PRECISION | SLIDER_NOAUTOUPDATE, 0.75f, 2.f, 0.25f);

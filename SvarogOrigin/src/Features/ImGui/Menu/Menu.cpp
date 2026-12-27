@@ -1451,6 +1451,7 @@ void CMenu::MenuVisuals(int iTab)
 					FSDropdown(Vars::Menu::CheatTag, FDropdownEnum::Right);
 					FKeybind(Vars::Menu::PrimaryKey, FButtonEnum::Left, { Vars::Menu::SecondaryKey[DEFAULT_BIND], VK_LBUTTON, VK_RBUTTON });
 					FKeybind(Vars::Menu::SecondaryKey, FButtonEnum::Right | FButtonEnum::SameLine, { Vars::Menu::PrimaryKey[DEFAULT_BIND], VK_LBUTTON, VK_RBUTTON });
+					FKeybind(Vars::Menu::QuickSaveKey);
 				} EndSection();
 			}
 			/* Column 2 */
@@ -4396,6 +4397,8 @@ void CMenu::Render()
 	}
 	if (U::KeyHandler.Pressed(Vars::Menu::PrimaryKey.Value) || U::KeyHandler.Pressed(Vars::Menu::SecondaryKey.Value))
 		ToggleOpen();
+	if (U::KeyHandler.Pressed(Vars::Menu::QuickSaveKey.Value))
+		F::Configs.SaveConfig(F::Configs.m_sCurrentConfig, true);
 
 	PushFont(F::Render.FontRegular);
 	if (m_bIsOpen)
