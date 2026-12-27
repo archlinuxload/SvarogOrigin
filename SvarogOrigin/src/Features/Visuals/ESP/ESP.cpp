@@ -811,7 +811,7 @@ void CESP::DrawPlayers()
 			H::Draw.LineRectOutline(x, y, w, h, tCache.m_tColor, { 0, 0, 0, 255 });
 		if (bSelected || bHovered)
 		{
-			const Color_t tMark = bSelected ? Color_t(255, 210, 90, 255) : Color_t(255, 255, 255, 170);
+			const Color_t tMark = bSelected ? Vars::ESP::TargetColor.Value : Color_t(255, 255, 255, 170);
 			H::Draw.LineRectOutline(l, t, r - l, b - t, tMark, { 0, 0, 0, 255 });
 			if (bSelected)
 				H::Draw.StringOutlined(fFont, m, t - nTall - tOffset, tMark, { 0, 0, 0, 255 }, ALIGN_BOTTOM, "[TARGET]");
@@ -936,7 +936,7 @@ void CESP::DrawPlayers()
 			if (SDK::W2S(pLocal->GetEyePosition(), vFrom, false) && SDK::W2S(pTarget->As<CTFPlayer>()->GetCenter(), vTo, false))
 			{
 				I::MatSystemSurface->DrawSetAlphaMultiplier(0.35f);
-				H::Draw.Line(int(vFrom.x), int(vFrom.y), int(vTo.x), int(vTo.y), { 255, 210, 90, 255 });
+				H::Draw.Line(int(vFrom.x), int(vFrom.y), int(vTo.x), int(vTo.y), Vars::ESP::TargetColor.Value);
 			}
 		}
 	}
@@ -954,7 +954,7 @@ void CESP::DrawPlayers()
 			const std::string sText = std::format("TARGET  {}   {} HP   {:.0f}m", sName, pPlayer->m_iHealth(), flDist);
 			I::MatSystemSurface->DrawSetAlphaMultiplier(1.f);
 			H::Draw.StringOutlined(H::Fonts.GetFont(FONT_ESP), H::Draw.m_nScreenW / 2, H::Draw.Scale(24),
-				{ 255, 210, 90, 255 }, { 0, 0, 0, 255 }, ALIGN_TOP, sText.c_str());
+				Vars::ESP::TargetColor.Value, { 0, 0, 0, 255 }, ALIGN_TOP, sText.c_str());
 		}
 	}
 

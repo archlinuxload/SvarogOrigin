@@ -537,6 +537,7 @@ NAMESPACE_BEGIN(Vars)
 		CVar(TargetSelect, "Click to target", true, VISUAL);
 		CVar(TargetLine, "Target line", false, VISUAL);
 		CVar(TargetHUD, "Target HUD", false, VISUAL);
+		CVar(TargetColor, "Target color", Color_t(255, 210, 90, 255), VISUAL);
 		CVar(TargetLockKey, "Target lock key", VK_XBUTTON1, VISUAL | NOBIND);
 	NAMESPACE_END(ESP)
 

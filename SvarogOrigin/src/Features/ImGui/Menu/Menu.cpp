@@ -1071,6 +1071,7 @@ void CMenu::MenuVisuals(int iTab)
 					{
 						FToggle(Vars::ESP::TargetLine, FToggleEnum::Left);
 						FToggle(Vars::ESP::TargetHUD, FToggleEnum::Right);
+						FColorPicker(Vars::ESP::TargetColor);
 					}
 					PopTransparent();
 				} EndSection();
