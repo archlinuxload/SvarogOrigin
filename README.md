@@ -9,19 +9,15 @@
   [![Build status](.github/assets/svarog_build.svg)](/../../actions)
   [![Commits](.github/assets/svarog_commits.svg)](/../../commits/)
 
-  [![Download](.github/assets/svarog_download.svg)](https://nightly.link/archlinuxload/SvarogOrigin/workflows/msbuild/master/SvarogOriginx64Release.zip)
-  [![PDB](.github/assets/svarog_pdb.svg)](https://nightly.link/archlinuxload/SvarogOrigin/workflows/msbuild/master/SvarogOriginx64ReleasePDB.zip)
-  [![Download AVX2](.github/assets/svarog_download_avx2.svg)](https://nightly.link/archlinuxload/SvarogOrigin/workflows/msbuild/master/SvarogOriginx64ReleaseAVX2.zip)
-  [![PDB AVX2](.github/assets/svarog_pdb.svg)](https://nightly.link/archlinuxload/SvarogOrigin/workflows/msbuild/master/SvarogOriginx64ReleaseAVX2PDB.zip)
+  [![Download](.github/assets/svarog_download.svg)](https://github.com/archlinuxload/SvarogOrigin/releases/latest/download/SvarogOriginx64Release.dll)
+  [![Download AVX2](.github/assets/svarog_download_avx2.svg)](https://github.com/archlinuxload/SvarogOrigin/releases/latest/download/SvarogOriginx64ReleaseAVX2.dll)
   <br>
-  [![Freetype](.github/assets/svarog_freetype.svg)](https://nightly.link/archlinuxload/SvarogOrigin/workflows/msbuild/master/SvarogOriginx64ReleaseFreetype.zip)
-  [![PDB Freetype](.github/assets/svarog_pdb.svg)](https://nightly.link/archlinuxload/SvarogOrigin/workflows/msbuild/master/SvarogOriginx64ReleaseFreetypePDB.zip)
-  [![Freetype AVX2](.github/assets/svarog_freetype_avx2.svg)](https://nightly.link/archlinuxload/SvarogOrigin/workflows/msbuild/master/SvarogOriginx64ReleaseFreetypeAVX2.zip)
-  [![PDB Freetype AVX2](.github/assets/svarog_pdb.svg)](https://nightly.link/archlinuxload/SvarogOrigin/workflows/msbuild/master/SvarogOriginx64ReleaseFreetypeAVX2PDB.zip)
+  [![Freetype](.github/assets/svarog_freetype.svg)](https://github.com/archlinuxload/SvarogOrigin/releases/latest/download/SvarogOriginx64ReleaseFreetype.dll)
+  [![Freetype AVX2](.github/assets/svarog_freetype_avx2.svg)](https://github.com/archlinuxload/SvarogOrigin/releases/latest/download/SvarogOriginx64ReleaseFreetypeAVX2.dll)
+  <br>
+  [![PDB](.github/assets/svarog_pdb.svg)](https://github.com/archlinuxload/SvarogOrigin/actions/workflows/msbuild.yml)
 
-  <sub>AVX2 may be faster than SSE2 though not all CPUs support it (`Steam > Help > System Information > Processor Information > AVX2`). Freetype uses freetype as the text rasterizer and includes some custom fonts, which results in better looking text but larger DLL sizes. PDBs are for developer use. </sub>
-  <br><br>
-  <sub>If nightly.link is down or can't be accessed, you can still download builds through [GitHub Actions](https://github.com/archlinuxload/SvarogOrigin/actions) with an account. </sub>
+  <sub>AVX2 may be faster than SSE2 though not all CPUs support it (`Steam > Help > System Information > Processor Information > AVX2`). Freetype uses freetype as the text rasterizer and includes some custom fonts, which results in better looking text but larger DLL sizes. PDBs are for developer use and are available in [GitHub Actions](https://github.com/archlinuxload/SvarogOrigin/actions) artifacts. </sub>
 
   ##
 
