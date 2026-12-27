@@ -1356,7 +1356,8 @@ void CMenu::MenuVisuals(int iTab)
 					FSDropdown(Vars::Visuals::Viewmodel::WeaponTexture, FDropdownEnum::Left);
 					FSDropdown(Vars::Visuals::Viewmodel::HandTexture, FDropdownEnum::Right);
 					const bool bGrid = Vars::Visuals::Viewmodel::WeaponTexture.Value.find("Grid") != std::string::npos
-						|| Vars::Visuals::Viewmodel::HandTexture.Value.find("Grid") != std::string::npos;
+						|| Vars::Visuals::Viewmodel::HandTexture.Value.find("Grid") != std::string::npos
+						|| Vars::Visuals::World::WorldTexture.Value.find("Grid") != std::string::npos;
 					PushTransparent(!bGrid);
 					{
 						FSlider(Vars::Visuals::Viewmodel::TextureGridScale);

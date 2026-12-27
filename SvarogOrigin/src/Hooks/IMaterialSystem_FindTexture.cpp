@@ -5,7 +5,7 @@
 #include <unordered_map>
 #include <vector>
 
-namespace ViewmodelTextureOverride
+namespace SvarogTextures
 {
 	enum class Mode : uint32_t { None = 0, Pure, Flat, Grid, GridFlat };
 
@@ -103,7 +103,8 @@ namespace ViewmodelTextureOverride
 		static constexpr const char* aIgnored[] = {
 			"normal", "bumpmap", "_n.", "_n_", "specular", "_spec", "mask", "selfillum",
 			"emissive", "detail", "ambientocc", "scope", "reticle", "crosshair", "muzzle",
-			"flash", "glow", "particle", "hud", "vgui", "logo", "decal", "envmap", "cubemap"
+			"flash", "glow", "particle", "hud", "vgui", "logo", "decal", "envmap", "cubemap",
+			"sky", "water"
 		};
 		for (const char* sToken : aIgnored)
 		{
@@ -111,6 +112,18 @@ namespace ViewmodelTextureOverride
 				return true;
 		}
 		return false;
+	}
+
+	static Color_t SampleColor(ITexture* pTexture)
+	{
+		Vec3 vColor = {};
+		pTexture->GetLowResColorSample(0.5f, 0.5f, &vColor.x);
+		return {
+			byte(std::clamp(vColor.x, 0.f, 1.f) * 255),
+			byte(std::clamp(vColor.y, 0.f, 1.f) * 255),
+			byte(std::clamp(vColor.z, 0.f, 1.f) * 255),
+			255
+		};
 	}
 }
 
@@ -120,39 +133,36 @@ MAKE_HOOK(IMaterialSystem_FindTexture, U::Memory.GetVirtual(I::MaterialSystem, 7
 	DEBUG_RETURN(IMaterialSystem_FindTexture, rcx, pTextureName, pTextureGroupName, complain, nAdditionalCreationFlags);
 
 	auto pReturn = CALL_ORIGINAL(rcx, pTextureName, pTextureGroupName, complain, nAdditionalCreationFlags);
-
-	/* existing world texture flattening */
-	{
-		auto uHash = FNV1A::Hash32(Vars::Visuals::World::WorldTexture.Value.c_str());
-		if (uHash == FNV1A::Hash32Const("Flat"))
-		{
-			if (pReturn && !pReturn->IsTranslucent() && pTextureName && pTextureGroupName)
-			{
-				if (std::string_view(pTextureGroupName).starts_with(TEXTURE_GROUP_WORLD))
-				{
-					Vec3 vColor; pReturn->GetLowResColorSample(0.5f, 0.5f, &vColor.x);
-					Color_t tColor = { byte(vColor.x * 255), byte(vColor.y * 255), byte(vColor.z * 255), 255 };
-					pReturn = I::MaterialSystem->CreateTextureFromBits(1, 1, 1, IMAGE_FORMAT_RGBA8888, 4, &tColor.r);
-				}
-			}
-		}
-	}
-
-	/* viewmodel weapon / hands textures */
-	const auto eWeapon = ViewmodelTextureOverride::GetMode(Vars::Visuals::Viewmodel::WeaponTexture.Value);
-	const auto eHand = ViewmodelTextureOverride::GetMode(Vars::Visuals::Viewmodel::HandTexture.Value);
-	if (eWeapon == ViewmodelTextureOverride::Mode::None && eHand == ViewmodelTextureOverride::Mode::None)
-		return pReturn;
 	if (!pReturn || pReturn->IsTranslucent() || !pTextureName || !pTextureGroupName)
 		return pReturn;
 
 	std::string_view sGroup = pTextureGroupName;
-	if (!sGroup.starts_with(TEXTURE_GROUP_VIEW_MODEL) && !sGroup.starts_with(TEXTURE_GROUP_MODEL))
-		return pReturn;
-
 	std::string sLower = pTextureName;
 	std::transform(sLower.begin(), sLower.end(), sLower.begin(), [](unsigned char c) { return char(std::tolower(c)); });
-	if (ViewmodelTextureOverride::IsIgnoredName(sLower))
+	const int iGrid = int(std::clamp(Vars::Visuals::Viewmodel::TextureGridScale.Value, 8.f, 48.f));
+
+	/* world textures */
+	if (sGroup.starts_with(TEXTURE_GROUP_WORLD) && !SvarogTextures::IsIgnoredName(sLower))
+	{
+		const auto eMode = SvarogTextures::GetMode(Vars::Visuals::World::WorldTexture.Value);
+		if (eMode != SvarogTextures::Mode::None)
+		{
+			const Color_t tBase = eMode == SvarogTextures::Mode::Flat || eMode == SvarogTextures::Mode::GridFlat
+				? SvarogTextures::SampleColor(pReturn) : Color_t(128, 128, 128, 255);
+			if (auto pOverride = SvarogTextures::GetTexture(eMode, iGrid, tBase))
+				return pOverride;
+		}
+		return pReturn;
+	}
+
+	/* viewmodel weapon / hands textures */
+	const auto eWeapon = SvarogTextures::GetMode(Vars::Visuals::Viewmodel::WeaponTexture.Value);
+	const auto eHand = SvarogTextures::GetMode(Vars::Visuals::Viewmodel::HandTexture.Value);
+	if (eWeapon == SvarogTextures::Mode::None && eHand == SvarogTextures::Mode::None)
+		return pReturn;
+	if (!sGroup.starts_with(TEXTURE_GROUP_VIEW_MODEL) && !sGroup.starts_with(TEXTURE_GROUP_MODEL))
+		return pReturn;
+	if (SvarogTextures::IsIgnoredName(sLower))
 		return pReturn;
 
 	const bool bHands = sLower.find("c_arms") != std::string::npos
@@ -168,18 +178,11 @@ MAKE_HOOK(IMaterialSystem_FindTexture, U::Memory.GetVirtual(I::MaterialSystem, 7
 		return pReturn;
 
 	const auto eMode = bHands ? eHand : eWeapon;
-	if (eMode == ViewmodelTextureOverride::Mode::None)
+	if (eMode == SvarogTextures::Mode::None)
 		return pReturn;
 
-	Vec3 vColor = {}; pReturn->GetLowResColorSample(0.5f, 0.5f, &vColor.x);
-	const Color_t tBase = {
-		byte(std::clamp(vColor.x, 0.f, 1.f) * 255),
-		byte(std::clamp(vColor.y, 0.f, 1.f) * 255),
-		byte(std::clamp(vColor.z, 0.f, 1.f) * 255),
-		255
-	};
-	const int iGrid = int(std::clamp(Vars::Visuals::Viewmodel::TextureGridScale.Value, 8.f, 48.f));
-	if (ITexture* pOverride = ViewmodelTextureOverride::GetTexture(eMode, iGrid, tBase))
+	const Color_t tBase = SvarogTextures::SampleColor(pReturn);
+	if (auto pOverride = SvarogTextures::GetTexture(eMode, iGrid, tBase))
 		return pOverride;
 
 	return pReturn;

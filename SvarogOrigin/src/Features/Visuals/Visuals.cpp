@@ -910,7 +910,10 @@ void CVisuals::OverrideWorldTextures()
 	switch (uHash)
 	{
 	case FNV1A::Hash32Const("Default"):
+	case FNV1A::Hash32Const("Pure"):
 	case FNV1A::Hash32Const("Flat"):
+	case FNV1A::Hash32Const("Grid"):
+	case FNV1A::Hash32Const("Grid + Flat"):
 		return;
 	}
 
