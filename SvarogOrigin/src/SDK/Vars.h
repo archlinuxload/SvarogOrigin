@@ -759,11 +759,6 @@ NAMESPACE_BEGIN(Vars)
 			CVar(AutoUnscope, "Auto unscope after shot", true);
 		NAMESPACE_END(Automation)
 
-		NAMESPACE_BEGIN(Sound)
-			CVar(HitSound, "Hit sound", false);
-			CVar(KillSound, "Kill sound", false);
-		NAMESPACE_END(Sound)
-
 		NAMESPACE_BEGIN(Exploits)
 			CVar(PureBypass, "Pure bypass", false);
 			CVar(CheatsBypass, "Cheats bypass", false);
@@ -838,6 +833,8 @@ NAMESPACE_BEGIN(Vars)
 				Footsteps = 1 << 0, Noisemaker = 1 << 1, FryingPan = 1 << 2, Water = 1 << 3);
 			CVar(RemoveDSP, "Remove DSP", false);
 			CVar(GiantWeaponSounds, "Giant weapon sounds", false);
+			CVar(HitSound, "Hit sound", false);
+			CVar(KillSound, "Kill sound", false);
 		NAMESPACE_END(Sound)
 	NAMESPACE_END(Misc)
 
