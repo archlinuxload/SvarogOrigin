@@ -127,6 +127,10 @@ namespace SvarogAudio
 			{ 329.63f, 0.09f, 0.30f }  // E4
 		};
 
+		const float flVolume = std::clamp(Vars::Menu::Theme::SoundVolume.Value / 100.f, 0.f, 1.f);
+		if (flVolume <= 0.f)
+			return;
+
 		const Note_t* pNotes = aLoadNotes;
 		size_t uNoteCount = sizeof(aLoadNotes) / sizeof(aLoadNotes[0]);
 		float flLength = 1.05f, flGain = 0.20f;
@@ -186,7 +190,7 @@ namespace SvarogAudio
 				double dPhase = 2.0 * dPi * tNote.flFreq * dLocal;
 				dSample += dEnv * (std::sin(dPhase) + 0.12 * std::sin(dPhase * 2.0) + 0.03 * std::sin(dPhase * 3.0));
 			}
-			dSample *= flGain;
+			dSample *= flGain * flVolume;
 			int16_t sSample = int16_t(std::clamp(dSample, -1.0, 1.0) * 32767.0);
 			std::memcpy(vWav.data() + 44 + i * 2, &sSample, 2);
 		}

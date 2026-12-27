@@ -597,33 +597,32 @@ void CVisuals::ThirdPerson(CTFPlayer* pLocal, CViewSetup* pView)
 	if (I::Input->CAM_IsThirdPerson())
 	{
 		/* smooth thirdperson camera with its own sensitivity; 0 smoothing = snappy */
-		static Vec3 vCamAngles = {}, vLastViewAngles = {};
-		const Vec3 vViewAngles = I::EngineClient->GetViewAngles();
+		static Vec3 vCamAngles = {}, vCamTarget = {}, vLastViewAngles = {};
 		if (!bCamInit)
 		{
-			vCamAngles = pView->angles;
-			vLastViewAngles = vViewAngles;
+			vCamAngles = vCamTarget = pView->angles;
+			vLastViewAngles = pView->angles;
 			bCamInit = true;
 		}
 		else
 		{
 			const float flSens = std::clamp(Vars::Visuals::Thirdperson::CameraSensitivity.Value, 0.25f, 3.f);
-			vCamAngles.x = Math::NormalizeAngle(vCamAngles.x + Math::NormalizeAngle(vViewAngles.x - vLastViewAngles.x) * flSens);
-			vCamAngles.y = Math::NormalizeAngle(vCamAngles.y + Math::NormalizeAngle(vViewAngles.y - vLastViewAngles.y) * flSens);
-			vLastViewAngles = vViewAngles;
+			vCamTarget.x = Math::NormalizeAngle(vCamTarget.x + Math::NormalizeAngle(pView->angles.x - vLastViewAngles.x) * flSens);
+			vCamTarget.y = Math::NormalizeAngle(vCamTarget.y + Math::NormalizeAngle(pView->angles.y - vLastViewAngles.y) * flSens);
+			vLastViewAngles = pView->angles;
 
 			const float flSmooth = std::clamp(Vars::Visuals::Thirdperson::CameraSmooth.Value, 0.f, 0.95f);
 			if (flSmooth > 0.f)
 			{
 				const float flFrame = std::clamp(I::GlobalVars->frametime * 60.f, 0.25f, 3.f);
 				const float flAlpha = 1.f - std::pow(flSmooth, flFrame);
-				vCamAngles.x += Math::NormalizeAngle(pView->angles.x - vCamAngles.x) * flAlpha;
-				vCamAngles.y += Math::NormalizeAngle(pView->angles.y - vCamAngles.y) * flAlpha;
+				vCamAngles.x += Math::NormalizeAngle(vCamTarget.x - vCamAngles.x) * flAlpha;
+				vCamAngles.y += Math::NormalizeAngle(vCamTarget.y - vCamAngles.y) * flAlpha;
 			}
 			else
 			{
-				vCamAngles.x = pView->angles.x;
-				vCamAngles.y = pView->angles.y;
+				vCamAngles.x = vCamTarget.x;
+				vCamAngles.y = vCamTarget.y;
 			}
 			vCamAngles.x = std::clamp(Math::NormalizeAngle(vCamAngles.x), -89.f, 89.f);
 			pView->angles.x = vCamAngles.x;

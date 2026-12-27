@@ -177,8 +177,8 @@ NAMESPACE_BEGIN(Vars)
 		CVar(MenuShowsBinds, "Menu shows binds", false, NOBIND);
 
 		CVarEnum(Indicators, "Indicators", 0b00000, VISUAL | DROPDOWN_MULTI, nullptr,
-			VA_LIST("Ticks", "Crit hack", "Spectators", "Ping", "Conditions", "Speed", "Target"),
-			Ticks = 1 << 0, CritHack = 1 << 1, Spectators = 1 << 2, Ping = 1 << 3, Conditions = 1 << 4, Speed = 1 << 5, Target = 1 << 6);
+			VA_LIST("Ticks", "Crit hack", "Spectators", "Ping", "Conditions", "Speed", "Target", "Health", "Uber"),
+			Ticks = 1 << 0, CritHack = 1 << 1, Spectators = 1 << 2, Ping = 1 << 3, Conditions = 1 << 4, Speed = 1 << 5, Target = 1 << 6, Health = 1 << 7, Uber = 1 << 8);
 
 		CVar(BindsDisplay, "Binds display", DragBox_t(100, 100), VISUAL | NOBIND);
 		CVar(TicksDisplay, "Ticks display", DragBox_t(), VISUAL | NOBIND);
@@ -188,6 +188,8 @@ NAMESPACE_BEGIN(Vars)
 		CVar(ConditionsDisplay, "Conditions display", DragBox_t(), VISUAL | NOBIND);
 		CVar(SpeedDisplay, "Speed display", DragBox_t(), VISUAL | NOBIND);
 		CVar(TargetDisplay, "Target display", DragBox_t(), VISUAL | NOBIND);
+		CVar(HealthDisplay, "Health display", DragBox_t(), VISUAL | NOBIND);
+		CVar(UberDisplay, "Uber display", DragBox_t(), VISUAL | NOBIND);
 
 		CVar(Scale, "Scale", 1.f, NOBIND | SLIDER_MIN | SLIDER_PRECISION | SLIDER_NOAUTOUPDATE, 0.75f, 2.f, 0.25f);
 		CVar(CheapText, "Cheap text", false, NOBIND);
@@ -202,6 +204,7 @@ NAMESPACE_BEGIN(Vars)
 			CVar(RainbowStretch, "Rainbow stretch", 1.f, VISUAL | SLIDER_MIN | SLIDER_PRECISION, 0.25f, 3.f, 0.05f);
 			CVar(RainbowText, "Rainbow text", true, VISUAL);
 			CVar(RainbowOutline, "Rainbow outline", false, VISUAL);
+			CVar(SoundVolume, "Sound volume", 100.f, VISUAL | SLIDER_MIN | SLIDER_PRECISION, 0.f, 100.f, 5.f, "%g%%");
 		NAMESPACE_END(Theme)
 	NAMESPACE_END(Menu)
 

@@ -1420,6 +1420,7 @@ void CMenu::MenuVisuals(int iTab)
 					FToggle(Vars::Menu::Theme::Rainbow, FToggleEnum::Left);
 					FToggle(Vars::Menu::Theme::RainbowText, FToggleEnum::Right);
 					FToggle(Vars::Menu::Theme::RainbowOutline, FToggleEnum::Left);
+					FSlider(Vars::Menu::Theme::SoundVolume, FSliderEnum::Right);
 					PushTransparent(!Vars::Menu::Theme::Rainbow.Value);
 					{
 						FSlider(Vars::Menu::Theme::RainbowSpeed, FSliderEnum::Left);
@@ -4383,6 +4384,18 @@ void CMenu::Render()
 				{ H::Draw.Scale(120), H::Draw.Scale(40) }, sSpeedText.c_str());
 			AddDraggable("Target", Vars::Menu::TargetDisplay, FGet(Vars::Menu::Indicators) & Vars::Menu::IndicatorsEnum::Target,
 				{ H::Draw.Scale(140), H::Draw.Scale(40) }, sTargetText.c_str());
+			const std::string sHealthText = pLocalInd
+				? std::format("{} / {}", pLocalInd->m_iHealth(), pLocalInd->GetMaxHealth()) : "--";
+			std::string sUberText = "--";
+			if (pLocalInd)
+			{
+				if (auto pWeapon = H::Entities.GetWeapon(); pWeapon && pWeapon->GetWeaponID() == TF_WEAPON_MEDIGUN)
+					sUberText = std::format("{}%", int(std::clamp(pWeapon->As<CWeaponMedigun>()->m_flChargeLevel(), 0.f, 1.f) * 100.f));
+			}
+			AddDraggable("Health", Vars::Menu::HealthDisplay, FGet(Vars::Menu::Indicators) & Vars::Menu::IndicatorsEnum::Health,
+				{ H::Draw.Scale(140), H::Draw.Scale(40) }, sHealthText.c_str());
+			AddDraggable("Uber", Vars::Menu::UberDisplay, FGet(Vars::Menu::Indicators) & Vars::Menu::IndicatorsEnum::Uber,
+				{ H::Draw.Scale(100), H::Draw.Scale(40) }, sUberText.c_str());
 		}
 		AddResizableDraggable("Camera", Vars::Visuals::Simulation::ProjectileWindow, FGet(Vars::Visuals::Simulation::ProjectileCamera), OptionalConstraints);
 
