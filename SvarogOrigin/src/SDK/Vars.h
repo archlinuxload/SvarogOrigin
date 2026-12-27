@@ -546,6 +546,9 @@ NAMESPACE_BEGIN(Vars)
 			CVar(CrosshairGap, "Crosshair gap", 3.f, VISUAL | SLIDER_MIN | SLIDER_PRECISION, 0.f, 20.f, 1.f);
 			CVar(CrosshairThickness, "Crosshair thickness", 2.f, VISUAL | SLIDER_MIN | SLIDER_PRECISION, 1.f, 6.f, 0.5f);
 			CVar(CrosshairColor, "Crosshair color", Color_t(245, 245, 250, 235), VISUAL);
+			CVar(HitMarker, "Hit marker", false, VISUAL);
+			CVar(HitMarkerDamage, "Hit marker damage", false, VISUAL);
+			CVar(HitMarkerColor, "Hit marker color", Color_t(255, 225, 160, 240), VISUAL);
 			CVar(RevealScoreboard, "Reveal scoreboard", false, VISUAL);
 			CVar(ScoreboardUtility, "Scoreboard utility", false);
 			CVar(ScoreboardColors, "Scoreboard colors", false, VISUAL);
@@ -764,6 +767,7 @@ NAMESPACE_BEGIN(Vars)
 			CVar(AutoUber, "Auto uber", false);
 			CVar(AutoUberHealth, "Auto uber health", 35.f, VISUAL | SLIDER_MIN | SLIDER_PRECISION, 5.f, 100.f, 5.f);
 			CVar(QuickUnscope, "Quick unscope", false);
+			CVar(AutoReload, "Auto reload", false);
 		NAMESPACE_END(Automation)
 
 		NAMESPACE_BEGIN(Exploits)

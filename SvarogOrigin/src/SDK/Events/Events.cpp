@@ -56,10 +56,13 @@ void CEventListener::FireGameEvent(IGameEvent* pEvent)
 	{
 	case FNV1A::Hash32Const("player_hurt"):
 	{
-		if (Vars::Misc::Sound::HitSound.Value
-			&& I::EngineClient->GetPlayerForUserID(pEvent->GetInt("attacker")) == I::EngineClient->GetLocalPlayer()
+		if (I::EngineClient->GetPlayerForUserID(pEvent->GetInt("attacker")) == I::EngineClient->GetLocalPlayer()
 			&& I::EngineClient->GetPlayerForUserID(pEvent->GetInt("userid")) != I::EngineClient->GetLocalPlayer())
-			SvarogAudio::PlayHit();
+		{
+			G::HitMarker = { pEvent->GetInt("damageamount"), I::GlobalVars->curtime, false };
+			if (Vars::Misc::Sound::HitSound.Value)
+				SvarogAudio::PlayHit();
+		}
 
 		F::Resolver.PlayerHurt(pEvent);
 		F::CheatDetection.ReportDamage(pEvent);
@@ -67,9 +70,13 @@ void CEventListener::FireGameEvent(IGameEvent* pEvent)
 	}
 	case FNV1A::Hash32Const("player_death"):
 	{
-		if (Vars::Misc::Sound::KillSound.Value
-			&& I::EngineClient->GetPlayerForUserID(pEvent->GetInt("attacker")) == I::EngineClient->GetLocalPlayer())
-			SvarogAudio::PlayKill();
+		if (I::EngineClient->GetPlayerForUserID(pEvent->GetInt("attacker")) == I::EngineClient->GetLocalPlayer())
+		{
+			G::HitMarker.m_bKill = true;
+			G::HitMarker.m_flTime = I::GlobalVars->curtime;
+			if (Vars::Misc::Sound::KillSound.Value)
+				SvarogAudio::PlayKill();
+		}
 		return;
 	}
 	case FNV1A::Hash32Const("player_spawn"):

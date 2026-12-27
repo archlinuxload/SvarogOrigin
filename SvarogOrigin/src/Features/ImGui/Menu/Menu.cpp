@@ -1265,6 +1265,13 @@ void CMenu::MenuVisuals(int iTab)
 						FColorPicker(Vars::Visuals::UI::CrosshairColor, FColorPickerEnum::Right);
 					}
 					PopTransparent();
+					FToggle(Vars::Visuals::UI::HitMarker, FToggleEnum::Left);
+					PushTransparent(!Vars::Visuals::UI::HitMarker.Value);
+					{
+						FToggle(Vars::Visuals::UI::HitMarkerDamage, FToggleEnum::Right);
+						FColorPicker(Vars::Visuals::UI::HitMarkerColor);
+					}
+					PopTransparent();
 					FToggle(Vars::Visuals::UI::RevealScoreboard, FToggleEnum::Left);
 					FToggle(Vars::Visuals::UI::ScoreboardUtility, FToggleEnum::Right);
 					FToggle(Vars::Visuals::UI::ScoreboardColors, FToggleEnum::Left);
@@ -1539,6 +1546,7 @@ void CMenu::MenuMisc(int iTab)
 					}
 					PopTransparent();
 					FToggle(Vars::Misc::Automation::QuickUnscope, FToggleEnum::Left);
+					FToggle(Vars::Misc::Automation::AutoReload, FToggleEnum::Right);
 				} EndSection();
 				if (Section("Mann vs. Machine", 8))
 				{

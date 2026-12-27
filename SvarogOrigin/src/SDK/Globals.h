@@ -80,6 +80,13 @@ struct AimPoint_t
 	int m_iDuration = 32;
 };
 
+struct HitMarker_t
+{
+	int m_iDamage = 0;
+	float m_flTime = -10.f;
+	bool m_bKill = false;
+};
+
 namespace G
 {
 	inline bool Unload = false;
@@ -103,6 +110,7 @@ namespace G
 	inline AimTarget_t AimTarget = {};
 	inline AimPoint_t AimPoint = {};
 	inline int SelectedTarget = 0;
+	inline HitMarker_t HitMarker = {};
 
 	inline bool SilentAngles = false;
 	inline bool PSilentAngles = false;

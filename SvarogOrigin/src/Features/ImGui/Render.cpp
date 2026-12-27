@@ -42,6 +42,7 @@ void CRender::Render(IDirect3DDevice9* pDevice)
 
 	F::Menu.Render();
 	DrawCustomCrosshair();
+	DrawHitMarker();
 	DrawLoading();
 
 	ImGui::EndFrame();
@@ -455,6 +456,41 @@ void CRender::DrawCustomCrosshair()
 		pDrawList->AddCircle(vCenter, flGap + flSize * 0.5f, uOutline, 32, flThick + 2.f);
 		pDrawList->AddCircle(vCenter, flGap + flSize * 0.5f, uColor, 32, flThick);
 		break;
+	}
+}
+
+void CRender::DrawHitMarker()
+{
+	using namespace ImGui;
+
+	if (!Vars::Visuals::UI::HitMarker.Value || F::Menu.m_bIsOpen || SDK::CleanScreenshot() || I::EngineVGui->IsGameUIVisible())
+		return;
+
+	const float flAge = I::GlobalVars->curtime - G::HitMarker.m_flTime;
+	if (flAge < 0.f || flAge > 0.22f)
+		return;
+
+	const float flAlpha = 1.f - flAge / 0.22f;
+	const float flScale = H::Draw.Scale();
+	const ImVec2 vCenter = GetIO().DisplaySize * 0.5f;
+	const float flGap = 5.f * flScale, flLen = 6.f * flScale;
+
+	Color_t tColor = G::HitMarker.m_bKill ? Color_t(255, 100, 100, 240) : Vars::Visuals::UI::HitMarkerColor.Value;
+	tColor.a = byte(tColor.a * flAlpha);
+	const ImU32 uColor = ColorByteToInt(tColor);
+
+	ImDrawList* pDrawList = GetForegroundDrawList();
+	pDrawList->AddLine({ vCenter.x - flGap - flLen, vCenter.y - flGap - flLen }, { vCenter.x - flGap, vCenter.y - flGap }, uColor, 2.f * flScale);
+	pDrawList->AddLine({ vCenter.x + flGap, vCenter.y - flGap }, { vCenter.x + flGap + flLen, vCenter.y - flGap - flLen }, uColor, 2.f * flScale);
+	pDrawList->AddLine({ vCenter.x - flGap - flLen, vCenter.y + flGap + flLen }, { vCenter.x - flGap, vCenter.y + flGap }, uColor, 2.f * flScale);
+	pDrawList->AddLine({ vCenter.x + flGap, vCenter.y + flGap }, { vCenter.x + flGap + flLen, vCenter.y + flGap + flLen }, uColor, 2.f * flScale);
+
+	if (Vars::Visuals::UI::HitMarkerDamage.Value && G::HitMarker.m_iDamage > 0)
+	{
+		const std::string sDamage = std::format("{}", G::HitMarker.m_iDamage);
+		ImFont* pFont = FontBold ? FontBold : GetFont();
+		const ImVec2 vSize = pFont->CalcTextSizeA(14.f * flScale, FLT_MAX, 0.f, sDamage.c_str());
+		pDrawList->AddText(pFont, 14.f * flScale, { vCenter.x - vSize.x * 0.5f, vCenter.y + flGap + flLen + 4.f * flScale }, uColor, sDamage.c_str());
 	}
 }
 

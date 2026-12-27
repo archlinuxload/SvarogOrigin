@@ -19,6 +19,7 @@ void CMisc::RunPre(CTFPlayer* pLocal, CUserCmd* pCmd)
 
 	AutoUber(pLocal, pCmd);
 	AutoScope(pLocal, pCmd);
+	AutoReload(pLocal, pCmd);
 	AutoJump(pLocal, pCmd);
 	EdgeJump(pLocal, pCmd);
 	if (pLocal->InCond(TF_COND_HALLOWEEN_KART))
@@ -172,6 +173,19 @@ void CMisc::AutoScope(CTFPlayer* pLocal, CUserCmd* pCmd)
 
 	if (I::GlobalVars->curtime < flLastShot + 0.35f)
 		pCmd->buttons &= ~IN_ATTACK2;
+}
+
+void CMisc::AutoReload(CTFPlayer* pLocal, CUserCmd* pCmd)
+{
+	if (!Vars::Misc::Automation::AutoReload.Value || G::Reloading || pCmd->buttons & IN_RELOAD)
+		return;
+
+	auto pWeapon = H::Entities.GetWeapon();
+	if (!pWeapon || pWeapon->m_iClip1() != 0 || pWeapon->IsInReload())
+		return;
+
+	if (!(pCmd->buttons & IN_ATTACK))
+		pCmd->buttons |= IN_RELOAD;
 }
 
 void CMisc::AutoStrafe(CTFPlayer* pLocal, CUserCmd* pCmd)
