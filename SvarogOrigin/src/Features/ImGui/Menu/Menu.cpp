@@ -1602,6 +1602,7 @@ void CMenu::MenuMisc(int iTab)
 				{
 					FToggle(Vars::Misc::Sound::HitSound, FToggleEnum::Left);
 					FToggle(Vars::Misc::Sound::KillSound, FToggleEnum::Right);
+					FToggle(Vars::Misc::Sound::LockSound);
 				} EndSection();
 				if (Section("Exploits"))
 				{

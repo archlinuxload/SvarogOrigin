@@ -94,7 +94,7 @@ void CCore::LogFailText()
 namespace SvarogAudio
 {
 	struct Note_t { float flFreq, flStart, flDuration; };
-	enum class SoundEnum : intptr_t { Load, MenuOpen, MenuClose, Click, Hit, Kill };
+	enum class SoundEnum : intptr_t { Load, MenuOpen, MenuClose, Click, Hit, Kill, Lock };
 
 	/* soft, low-register mallet tones instead of high-pitched beeps */
 	static void PlayChime(SoundEnum eSound)
@@ -126,6 +126,10 @@ namespace SvarogAudio
 			{ 261.63f, 0.00f, 0.18f }, // C4
 			{ 329.63f, 0.09f, 0.30f }  // E4
 		};
+		static constexpr Note_t aLockNotes[] = {
+			{ 329.63f, 0.00f, 0.14f }, // E4
+			{ 440.00f, 0.08f, 0.22f }  // A4
+		};
 
 		const float flVolume = std::clamp(Vars::Menu::Theme::SoundVolume.Value / 100.f, 0.f, 1.f);
 		if (flVolume <= 0.f)
@@ -151,6 +155,9 @@ namespace SvarogAudio
 			break;
 		case SoundEnum::Kill:
 			pNotes = aKillNotes, uNoteCount = sizeof(aKillNotes) / sizeof(aKillNotes[0]), flLength = 0.44f, flGain = 0.15f;
+			break;
+		case SoundEnum::Lock:
+			pNotes = aLockNotes, uNoteCount = sizeof(aLockNotes) / sizeof(aLockNotes[0]), flLength = 0.34f, flGain = 0.13f;
 			break;
 		default: break;
 		}
@@ -239,6 +246,11 @@ namespace SvarogAudio
 	void PlayKill()
 	{
 		PlayAsync(SoundEnum::Kill);
+	}
+
+	void PlayLock()
+	{
+		PlayAsync(SoundEnum::Lock);
 	}
 }
 

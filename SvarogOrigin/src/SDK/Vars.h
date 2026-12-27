@@ -865,6 +865,7 @@ NAMESPACE_BEGIN(Vars)
 			CVar(GiantWeaponSounds, "Giant weapon sounds", false);
 			CVar(HitSound, "Hit sound", false);
 			CVar(KillSound, "Kill sound", false);
+			CVar(LockSound, "Target lock sound", true);
 		NAMESPACE_END(Sound)
 	NAMESPACE_END(Misc)
 

@@ -517,13 +517,16 @@ void CRender::DrawDamageVignette()
 		const float flHP = pLocal->m_iHealth() / float(std::max(1, pLocal->GetMaxHealth()));
 		if (flHP < 0.35f)
 		{
-			const float flPulse = std::clamp((1.f - flHP / 0.35f) * (0.22f + 0.08f * sinf(GetTime() * 5.f)), 0.f, 0.35f);
-			const ImU32 uEdge = IM_COL32(190, 20, 25, int(flPulse * 255.f));
-			const float flThick = 56.f * flScale;
-			pDrawList->AddRectFilledMultiColor({ 0.f, 0.f }, { vDisplay.x, flThick }, uEdge, uEdge, 0, 0);
-			pDrawList->AddRectFilledMultiColor({ 0.f, vDisplay.y - flThick }, vDisplay, 0, 0, uEdge, uEdge);
-			pDrawList->AddRectFilledMultiColor({ 0.f, 0.f }, { flThick, vDisplay.y }, uEdge, 0, 0, uEdge);
-			pDrawList->AddRectFilledMultiColor({ vDisplay.x - flThick, 0.f }, vDisplay, 0, uEdge, uEdge, 0);
+			const float flBase = std::clamp((1.f - flHP / 0.35f) * (0.22f + 0.08f * sinf(GetTime() * 5.f)), 0.f, 0.35f);
+			for (int i = 0; i < 5; i++)
+			{
+				const float flThick = (10.f + (4 - i) * 12.f) * flScale;
+				const ImU32 uEdge = IM_COL32(190, 20, 25, int(flBase * (0.25f + i * 0.18f) * 255.f));
+				pDrawList->AddRectFilledMultiColor({ 0.f, 0.f }, { vDisplay.x, flThick }, uEdge, uEdge, 0, 0);
+				pDrawList->AddRectFilledMultiColor({ 0.f, vDisplay.y - flThick }, vDisplay, 0, 0, uEdge, uEdge);
+				pDrawList->AddRectFilledMultiColor({ 0.f, 0.f }, { flThick, vDisplay.y }, uEdge, 0, 0, uEdge);
+				pDrawList->AddRectFilledMultiColor({ vDisplay.x - flThick, 0.f }, vDisplay, 0, uEdge, uEdge, 0);
+			}
 		}
 	}
 

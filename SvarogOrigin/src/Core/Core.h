@@ -5,7 +5,7 @@
 #include <fstream>
 #include <string>
 
-#define SVAROG_VERSION "v4.0"
+#define SVAROG_VERSION "v4.1"
 
 namespace SvarogAudio
 {
@@ -14,6 +14,7 @@ namespace SvarogAudio
 	void PlayClick();
 	void PlayHit();
 	void PlayKill();
+	void PlayLock();
 }
 
 namespace SvarogUser

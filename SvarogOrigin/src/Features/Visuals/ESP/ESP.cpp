@@ -6,6 +6,7 @@
 #include "../../Simulation/MovementSimulation/MovementSimulation.h"
 #include "../../Simulation/ProjectileSimulation/ProjectileSimulation.h"
 #include "../../ImGui/Menu/Menu.h"
+#include "../../../Core/Core.h"
 
 static inline void StorePlayer(CTFPlayer* pPlayer, CTFPlayer* pLocal, Group_t* pGroup, std::unordered_map<CBaseEntity*, PlayerCache_t>& mCache)
 {
@@ -798,7 +799,11 @@ void CESP::DrawPlayers()
 			&& tCursor.x >= l && tCursor.x <= r && tCursor.y >= t && tCursor.y <= b;
 		const bool bSelected = pEntity->entindex() == G::SelectedTarget;
 		if (bHovered && bMiddle && !s_bLastMiddle)
+		{
 			G::SelectedTarget = pEntity->entindex();
+			if (Vars::Misc::Sound::LockSound.Value)
+				SvarogAudio::PlayLock();
+		}
 
 		if (tCache.m_bBoxFill)
 			H::Draw.FillRect(x, y, w, h, tCache.m_tColor.Alpha(45));
