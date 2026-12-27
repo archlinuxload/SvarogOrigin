@@ -1569,6 +1569,13 @@ void CMenu::MenuMisc(int iTab)
 					}
 					PopTransparent();
 					FToggle(Vars::Misc::Automation::AutoReload, FToggleEnum::Left);
+					FToggle(Vars::Misc::Automation::AutoSwap, FToggleEnum::Right);
+					FToggle(Vars::Misc::Automation::AutoCloak, FToggleEnum::Left);
+					PushTransparent(!Vars::Misc::Automation::AutoCloak.Value);
+					{
+						FSlider(Vars::Misc::Automation::AutoCloakMin, FSliderEnum::Right);
+					}
+					PopTransparent();
 				} EndSection();
 				if (Section("Mann vs. Machine", 8))
 				{

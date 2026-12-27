@@ -12,6 +12,8 @@ private:
 	void AutoUber(CTFPlayer* pLocal, CUserCmd* pCmd);
 	void AutoScope(CTFPlayer* pLocal, CUserCmd* pCmd);
 	void AutoReload(CTFPlayer* pLocal, CUserCmd* pCmd);
+	void AutoSwap(CTFPlayer* pLocal, CUserCmd* pCmd);
+	void AutoCloak(CTFPlayer* pLocal, CUserCmd* pCmd);
 	void MovementLock(CTFPlayer* pLocal, CUserCmd* pCmd);
 	void BreakJump(CTFPlayer* pLocal, CUserCmd* pCmd);
 	void AntiAFK(CTFPlayer* pLocal, CUserCmd* pCmd);

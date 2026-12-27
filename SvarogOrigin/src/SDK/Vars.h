@@ -778,6 +778,9 @@ NAMESPACE_BEGIN(Vars)
 			CVar(QuickUnscope, "Quick unscope", false);
 			CVar(QuickUnscopeDelay, "Quick unscope delay", 0.35f, VISUAL | SLIDER_MIN | SLIDER_PRECISION, 0.1f, 1.f, 0.05f);
 			CVar(AutoReload, "Auto reload", false);
+			CVar(AutoSwap, "Auto swap on empty", false);
+			CVar(AutoCloak, "Auto cloak", false);
+			CVar(AutoCloakMin, "Auto cloak min", 25.f, VISUAL | SLIDER_MIN | SLIDER_PRECISION, 0.f, 100.f, 5.f, "%g%%");
 		NAMESPACE_END(Automation)
 
 		NAMESPACE_BEGIN(Exploits)

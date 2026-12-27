@@ -20,6 +20,8 @@ void CMisc::RunPre(CTFPlayer* pLocal, CUserCmd* pCmd)
 	AutoUber(pLocal, pCmd);
 	AutoScope(pLocal, pCmd);
 	AutoReload(pLocal, pCmd);
+	AutoSwap(pLocal, pCmd);
+	AutoCloak(pLocal, pCmd);
 	AutoJump(pLocal, pCmd);
 	if (Vars::Misc::Movement::DamageJump.Value && pLocal->m_hGroundEntity()
 		&& G::LastDamage >= Vars::Misc::Movement::DamageJumpMin.Value
@@ -199,8 +201,79 @@ void CMisc::AutoReload(CTFPlayer* pLocal, CUserCmd* pCmd)
 	if (!pWeapon || pWeapon->m_iClip1() != 0 || pWeapon->IsInReload())
 		return;
 
+	static float flLastReload = 0.f;
+	if (I::GlobalVars->curtime < flLastReload + 0.15f)
+		return;
 	if (!(pCmd->buttons & IN_ATTACK))
+	{
+		flLastReload = I::GlobalVars->curtime;
 		pCmd->buttons |= IN_RELOAD;
+	}
+}
+
+void CMisc::AutoSwap(CTFPlayer* pLocal, CUserCmd* pCmd)
+{
+	if (!Vars::Misc::Automation::AutoSwap.Value || pCmd->weaponselect || pCmd->buttons & (IN_ATTACK | IN_ATTACK2 | IN_RELOAD))
+		return;
+
+	auto pWeapon = H::Entities.GetWeapon();
+	if (!pWeapon || pWeapon->m_iClip1() != 0 || pWeapon->IsInReload())
+		return;
+
+	const int iAmmoType = pWeapon->m_iPrimaryAmmoType();
+	if (iAmmoType >= 0 && iAmmoType < 32)
+	{
+		auto pAmmo = reinterpret_cast<int*>(pLocal->m_iAmmo());
+		if (pAmmo && pAmmo[iAmmoType] > 0)
+			return;
+	}
+
+	static float flLastSwap = 0.f;
+	if (I::GlobalVars->curtime < flLastSwap + 0.35f)
+		return;
+
+	auto& aWeapons = pLocal->m_hMyWeapons();
+	CTFWeaponBase* pMelee = nullptr, *pBackup = nullptr;
+	for (int i = 0; i < MAX_WEAPONS; i++)
+	{
+		auto pCandidate = aWeapons[i].Get();
+		if (!pCandidate || pCandidate == pWeapon)
+			continue;
+
+		const int iClip = pCandidate->m_iClip1();
+		if (iClip == -1 || SDK::GetWeaponType(pCandidate) == EWeaponType::MELEE)
+		{
+			pMelee = pCandidate;
+			break;
+		}
+		if (iClip > 0 && !pBackup)
+			pBackup = pCandidate;
+	}
+
+	auto pSwitch = pMelee ? pMelee : pBackup;
+	if (pSwitch)
+	{
+		flLastSwap = I::GlobalVars->curtime;
+		pCmd->weaponselect = pSwitch->entindex();
+		pCmd->weaponsubtype = 0;
+	}
+}
+
+void CMisc::AutoCloak(CTFPlayer* pLocal, CUserCmd* pCmd)
+{
+	if (!Vars::Misc::Automation::AutoCloak.Value || pLocal->m_iClass() != TF_CLASS_SPY)
+		return;
+
+	if (pLocal->InCond(TF_COND_STEALTHED) || pLocal->InCond(TF_COND_STEALTHED_BLINK))
+		return;
+
+	if (pCmd->buttons & (IN_ATTACK | IN_ATTACK2 | IN_RELOAD))
+		return;
+
+	if (pLocal->m_flCloakMeter() < Vars::Misc::Automation::AutoCloakMin.Value)
+		return;
+
+	pCmd->buttons |= IN_ATTACK2;
 }
 
 void CMisc::AutoStrafe(CTFPlayer* pLocal, CUserCmd* pCmd)
