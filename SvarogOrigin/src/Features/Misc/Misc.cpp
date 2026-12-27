@@ -21,6 +21,9 @@ void CMisc::RunPre(CTFPlayer* pLocal, CUserCmd* pCmd)
 	AutoScope(pLocal, pCmd);
 	AutoReload(pLocal, pCmd);
 	AutoJump(pLocal, pCmd);
+	if (Vars::Misc::Movement::DamageJump.Value && pLocal->m_hGroundEntity()
+		&& I::GlobalVars->curtime < G::DamageTime + 0.12f)
+		pCmd->buttons |= IN_JUMP;
 	EdgeJump(pLocal, pCmd);
 	if (pLocal->InCond(TF_COND_HALLOWEEN_KART))
 		return;
@@ -139,8 +142,12 @@ void CMisc::AutoUber(CTFPlayer* pLocal, CUserCmd* pCmd)
 		return;
 
 	auto pMedigun = pWeapon->As<CWeaponMedigun>();
+	static bool bPopped = false;
 	if (pMedigun->m_bChargeRelease() || pMedigun->m_flChargeLevel() < 1.f)
+	{
+		bPopped = false;
 		return;
+	}
 
 	const float flThreshold = Vars::Misc::Automation::AutoUberHealth.Value / 100.f;
 	float flRatio = pLocal->m_iHealth() / float(std::max(1, pLocal->GetMaxHealth()));
@@ -152,7 +159,14 @@ void CMisc::AutoUber(CTFPlayer* pLocal, CUserCmd* pCmd)
 	}
 
 	if (flRatio <= flThreshold)
+	{
 		pCmd->buttons |= IN_ATTACK2;
+		if (!bPopped)
+		{
+			bPopped = true;
+			SDK::Output("Auto uber", "Popped ubercharge", INFO_COLOR, OUTPUT_TOAST | OUTPUT_CONSOLE);
+		}
+	}
 }
 
 void CMisc::AutoScope(CTFPlayer* pLocal, CUserCmd* pCmd)

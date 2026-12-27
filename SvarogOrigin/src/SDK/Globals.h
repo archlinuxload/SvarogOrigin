@@ -111,6 +111,7 @@ namespace G
 	inline AimPoint_t AimPoint = {};
 	inline int SelectedTarget = 0;
 	inline HitMarker_t HitMarker = {};
+	inline float DamageTime = -10.f;
 
 	inline bool SilentAngles = false;
 	inline bool PSilentAngles = false;
