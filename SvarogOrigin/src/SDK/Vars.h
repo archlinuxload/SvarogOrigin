@@ -177,8 +177,8 @@ NAMESPACE_BEGIN(Vars)
 		CVar(MenuShowsBinds, "Menu shows binds", false, NOBIND);
 
 		CVarEnum(Indicators, "Indicators", 0b00000, VISUAL | DROPDOWN_MULTI, nullptr,
-			VA_LIST("Ticks", "Crit hack", "Spectators", "Ping", "Conditions", "Speed", "Target", "Health", "Uber"),
-			Ticks = 1 << 0, CritHack = 1 << 1, Spectators = 1 << 2, Ping = 1 << 3, Conditions = 1 << 4, Speed = 1 << 5, Target = 1 << 6, Health = 1 << 7, Uber = 1 << 8);
+			VA_LIST("Ticks", "Crit hack", "Spectators", "Ping", "Conditions", "Speed", "Target", "Health", "Uber", "Cloak"),
+			Ticks = 1 << 0, CritHack = 1 << 1, Spectators = 1 << 2, Ping = 1 << 3, Conditions = 1 << 4, Speed = 1 << 5, Target = 1 << 6, Health = 1 << 7, Uber = 1 << 8, Cloak = 1 << 9);
 
 		CVar(BindsDisplay, "Binds display", DragBox_t(100, 100), VISUAL | NOBIND);
 		CVar(TicksDisplay, "Ticks display", DragBox_t(), VISUAL | NOBIND);
@@ -190,6 +190,7 @@ NAMESPACE_BEGIN(Vars)
 		CVar(TargetDisplay, "Target display", DragBox_t(), VISUAL | NOBIND);
 		CVar(HealthDisplay, "Health display", DragBox_t(), VISUAL | NOBIND);
 		CVar(UberDisplay, "Uber display", DragBox_t(), VISUAL | NOBIND);
+		CVar(CloakDisplay, "Cloak display", DragBox_t(), VISUAL | NOBIND);
 		CVar(Watermark, "In-game watermark", false, VISUAL);
 		CVar(ShowFPS, "Show FPS", false, VISUAL);
 		CVar(QuickSaveKey, "Quick save key", VK_F9, VISUAL | NOBIND);

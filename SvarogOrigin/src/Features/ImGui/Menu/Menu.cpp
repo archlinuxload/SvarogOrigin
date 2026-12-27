@@ -4448,6 +4448,11 @@ void CMenu::Render()
 				{ H::Draw.Scale(140), H::Draw.Scale(40) }, sHealthText.c_str());
 			AddDraggable("Uber", Vars::Menu::UberDisplay, FGet(Vars::Menu::Indicators) & Vars::Menu::IndicatorsEnum::Uber,
 				{ H::Draw.Scale(100), H::Draw.Scale(40) }, sUberText.c_str());
+			std::string sCloakText = "--";
+			if (pLocalInd && pLocalInd->m_iClass() == TF_CLASS_SPY)
+				sCloakText = std::format("{}%", int(std::clamp(pLocalInd->m_flCloakMeter(), 0.f, 100.f)));
+			AddDraggable("Cloak", Vars::Menu::CloakDisplay, FGet(Vars::Menu::Indicators) & Vars::Menu::IndicatorsEnum::Cloak,
+				{ H::Draw.Scale(120), H::Draw.Scale(40) }, sCloakText.c_str());
 		}
 		AddResizableDraggable("Camera", Vars::Visuals::Simulation::ProjectileWindow, FGet(Vars::Visuals::Simulation::ProjectileCamera), OptionalConstraints);
 
